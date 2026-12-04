@@ -8,7 +8,7 @@ Légende : **Testée VM** = vérifiée automatiquement en machine virtuelle QEMU
 
 | Plate-forme | Statut | Notes |
 |---|---|---|
-| QEMU q35, BIOS (SeaBIOS), clé USB émulée | Testée VM | Auto-test complet, voir `out/vm-test/` |
+| QEMU q35, BIOS (SeaBIOS), clé USB émulée | Testée VM | Démarrage, protection du disque interne, persistance (création, écriture, relecture) : PASS le 2026-12-04 |
 | QEMU, UEFI (OVMF) | Implémentée (GRUB EFI présent dans l'ISO) — test VM UEFI à ajouter | |
 | PC Intel, UEFI | En attente de test physique | Secure Boot : désactiver si refus |
 | PC Intel, BIOS / CSM | En attente de test physique | |

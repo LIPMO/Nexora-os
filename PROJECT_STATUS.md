@@ -7,7 +7,8 @@
 - ✅ **L'ISO se construit** : Debian 13, live-build, environ 1,2 Go, UEFI et BIOS.
 - ✅ **Elle démarre en machine virtuelle** (QEMU, émulation TCG) et réussit l'auto-test : helper, API, dashboard HTTPS, pare-feu, réseau, protection des disques, SSH désactivé, serveur X, kiosk Chromium et agent de session sont tous opérationnels. L'interface TV s'affiche.
 - ✅ **126 tests automatisés passent** (unitaires et API) ; le test d'interface Playwright (console TV et dashboard) passe aussi.
-- ⏳ **Persistance en VM** : voir la section « Derniers résultats VM ».
+- ✅ **Persistance testée en VM** : création de la partition `nexora-data` par le helper sur la clé de démarrage, écriture, puis relecture après redémarrage.
+- ✅ **L'ISO se construit aussi sur GitHub Actions** (artefact `nexora-iso`).
 - ❌ **Aucun test sur matériel physique** : GT 710, manettes Xbox réelles, Wi-Fi réel et clé USB réelle restent à tester. Aucune performance n'a été mesurée.
 
 ## Vocabulaire
@@ -20,8 +21,8 @@ Non commencée · En développement · Implémentée · Testée (automatiquement
 |---|---|---|
 | Système | ISO Live USB hybride (UEFI + BIOS) | Testée (build et démarrage en VM BIOS) — En attente de test physique |
 | Système | Menu de démarrage (normal, sans échec, temporaire, toram, réparation) | Implémentée — En attente de test physique |
-| Système | Aucune installation, disques internes en lecture seule (diskguard + udev) | Testée (unitaires et VM) — En attente de test physique |
-| Système | Persistance USB : création par l'assistant ou `make-usb.sh`, recherche limitée aux supports USB | Implémentée — test VM : voir plus bas |
+| Système | Aucune installation, disques internes en lecture seule (diskguard + udev) | Testée (unitaires et VM : disque virtio protégé à chaque démarrage) — En attente de test physique |
+| Système | Persistance USB : création par l'assistant ou `make-usb.sh`, recherche limitée aux supports USB | Testée (VM : création, écriture, relecture après redémarrage) — En attente de test physique |
 | Système | Protection contre les coupures : journal ext4, écritures atomiques, SQLite WAL, `forcefsck` | Implémentée — En attente de test physique (coupure réelle) |
 | Système | zram, journald borné, pas de swap disque | Implémentée |
 | Interface | Interface TV 1080p, thème sombre et vert, navigation spatiale | Testée (Playwright, VM) |
@@ -48,7 +49,7 @@ Non commencée · En développement · Implémentée · Testée (automatiquement
 | Matériel | GT 710 (nouveau) | Limitée matériellement (pas de reclocking) — En attente de test physique |
 | Matériel | Adaptateur sans fil Xbox | Incompatible (pilote xone non inclus) |
 | Matériel | Persistance chiffrée | Non commencée |
-| CI/CD | Lint, tests, test d'interface, paquet, ISO, SHA-256, tests VM, Release en brouillon sur tag | Implémentée (workflows écrits) — premier passage sur GitHub Actions à confirmer |
+| CI/CD | Lint, tests, test d'interface, paquet, ISO, SHA-256, tests VM, Release en brouillon sur tag | Testée : CI et construction de l'ISO réussies sur GitHub Actions ; tests VM en CI et Release sur tag à confirmer |
 
 ## Derniers résultats VM
 
@@ -56,8 +57,10 @@ Voir `out/vm-test/summary.txt` après `scripts/test-vm.sh`.
 
 | Test | Résultat |
 |---|---|
-| boot (ISO 0.1.0, QEMU TCG, BIOS) | **PASS** : 12 vérifications OK. Dashboard HTTPS depuis l'hôte : HTTP 200. Certificat généré sur la clé |
-| persistence | en cours |
+| boot (ISO 0.1.0, QEMU TCG, BIOS) | **PASS** : 13 vérifications OK, dont `internal_disks_readonly`. Dashboard HTTPS depuis l'hôte : HTTP 200. Certificat généré sur la clé |
+| persistance 1 : création | **PASS** : partition `/dev/sda3` `nexora-data` créée par le helper sur la clé de démarrage en cours d'utilisation |
+| persistance 2 : écriture | **PASS** : persistance montée au démarrage, marqueur écrit |
+| persistance 3 : relecture | **PASS** : marqueur retrouvé après redémarrage |
 
 ## Prochaines tâches
 
