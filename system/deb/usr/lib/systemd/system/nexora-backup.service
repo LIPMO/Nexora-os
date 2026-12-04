@@ -1,0 +1,11 @@
+[Unit]
+Description=NEXORA automatic backup
+After=nexora-helper.socket
+Requires=nexora-helper.socket
+ConditionPathExists=/run/live/persistence
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/usr/bin/nexora backup create --auto

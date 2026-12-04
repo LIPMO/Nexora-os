@@ -1,0 +1,13 @@
+#!/bin/sh
+# x11vnc for NEXORA screen sharing. View-only unless /run/nexora-vnc/mode says "control"
+# (written by the helper only after the request was accepted on the TV).
+set -eu
+D=/run/nexora-vnc
+MODE=$(cat "$D/mode" 2>/dev/null || echo view)
+VIEWONLY="-viewonly"
+[ "$MODE" = "control" ] && VIEWONLY=""
+export DISPLAY=:0
+export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
+# shellcheck disable=SC2086
+exec x11vnc -display :0 -rfbport 5900 -passwdfile "$D/passwd" $VIEWONLY -shared -forever \
+    -noxdamage -nopw -quiet -norc -nossl -noipv6 -cursor arrow

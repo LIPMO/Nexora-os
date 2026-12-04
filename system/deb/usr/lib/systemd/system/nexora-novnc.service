@@ -1,0 +1,13 @@
+[Unit]
+Description=NEXORA browser screen viewer (noVNC over HTTPS, local network)
+After=nexora-vnc.service
+BindsTo=nexora-vnc.service
+
+[Service]
+Type=simple
+User=nexora
+ExecStart=/usr/bin/websockify --web /usr/share/novnc --cert /etc/nexora/tls/cert.pem --key /etc/nexora/tls/key.pem --ssl-only 6080 127.0.0.1:5900
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes

@@ -46,7 +46,9 @@ def test_retroarch_spec_and_config(paths, roms):
     spec = launch.game_spec(paths, gid, avail=always)
     assert spec["argv"][0] == "retroarch" and spec["argv"][-1].endswith(".sfc")
     assert "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so" in spec["argv"]
-    cfg = launch.retroarch_config_path(paths).read_text()
+    assert spec["argv"][3] == str(launch.retroarch_config_path(paths))
+    systems = library.load_systems(paths)
+    cfg = launch.write_retroarch_config(paths, systems).read_text()
     assert f'system_directory = "{paths.bios}"' in cfg
     cat = Catalog(REPO / "store/catalog")
     assert launch.validate_spec(spec, paths, cat) == spec["argv"]

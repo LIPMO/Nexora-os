@@ -1,0 +1,4 @@
+# Compressed RAM swap (no swap is ever written to internal disks or to the USB key).
+ALGO=zstd
+PERCENT=40
+PRIORITY=100

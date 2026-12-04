@@ -246,7 +246,19 @@ def _bk_verify(ctx, p, progress):
 
 @action("backup.restore", heavy=True)
 def _bk_restore(ctx, p, progress):
-    return backup.restore(ctx, _str(p, "id", max_len=40), p.get("sections"), progress)
+    res = backup.restore(ctx, _str(p, "id", max_len=40), p.get("sections"), progress)
+    _fix_permissions(ctx)
+    return res
+
+
+FIX_PERMISSIONS = "/usr/lib/nexora/fix-permissions"
+
+
+def _fix_permissions(ctx) -> None:
+    """Restored files are written by root: give them back to their service accounts."""
+    script = ctx.paths.root / FIX_PERMISSIONS.lstrip("/")
+    if str(ctx.paths.root) == "/" and script.exists():
+        ctx.runner.run([FIX_PERMISSIONS], timeout=300)
 
 
 @action("backup.delete")

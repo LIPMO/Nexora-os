@@ -1,0 +1,33 @@
+[Unit]
+Description=NEXORA web dashboard (HTTPS, local network)
+After=network.target nexora-firstboot.service nexora-helper.socket
+Wants=nexora-helper.socket
+
+[Service]
+Type=simple
+User=nexora
+Group=nexora
+SupplementaryGroups=nexora-session nexora-media
+UMask=0002
+Environment=TMPDIR=/var/lib/nexora/tmp PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/nexora serve --mode admin
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=no
+ReadWritePaths=/etc/nexora /var/lib/nexora /var/log/nexora -/home/player/Games -/home/player/Pictures/Wallpapers
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

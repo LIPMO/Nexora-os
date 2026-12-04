@@ -1,0 +1,14 @@
+[Unit]
+Description=NEXORA privileged helper (allow-listed system actions)
+Requires=nexora-helper.socket
+After=nexora-helper.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/nexora helper
+Restart=on-failure
+RestartSec=2
+# Runs as root by design, but only executes allow-listed actions with validated parameters.
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=no
+ProtectHostname=no

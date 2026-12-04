@@ -1,0 +1,3 @@
+# The SSH administrator may use sudo with its password. The player account has no sudo.
+nxadmin ALL=(ALL:ALL) ALL
+Defaults:nxadmin timestamp_timeout=5

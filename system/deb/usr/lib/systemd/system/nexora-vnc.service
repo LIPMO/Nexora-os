@@ -1,0 +1,12 @@
+[Unit]
+Description=NEXORA screen sharing (x11vnc, view-only unless approved on the TV)
+ConditionPathExists=/run/nexora-vnc/passwd
+
+[Service]
+Type=simple
+User=player
+ExecStart=/usr/lib/nexora/vnc-start
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=no

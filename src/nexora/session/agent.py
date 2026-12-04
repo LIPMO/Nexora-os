@@ -74,6 +74,9 @@ class Agent:
             self.stop()
             env = dict(os.environ)
             env.setdefault("DISPLAY", ":0")
+            if argv and argv[0] == "retroarch":
+                from ..gaming import library
+                launch.write_retroarch_config(self.paths, library.load_systems(self.paths))
             if spec.get("kind") == "game" and any(Path(p).exists() for p in ("/usr/games/gamemoderun", "/usr/bin/gamemoderun")):
                 argv = ["gamemoderun", *argv]
             log(f"lancement: {spec.get('title')} -> {argv[0]}")

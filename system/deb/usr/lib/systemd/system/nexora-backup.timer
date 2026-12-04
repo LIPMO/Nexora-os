@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily NEXORA backup
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30min
+OnBootSec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

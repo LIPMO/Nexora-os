@@ -1,0 +1,19 @@
+#!/bin/sh
+# Give NEXORA files back to their accounts. Safe to run any time.
+set -u
+H=/home/player
+for d in "$H/Games" "$H/Games/roms" "$H/Games/bios" "$H/Games/saves" "$H/Games/states" "$H/Pictures" "$H/Pictures/Wallpapers" "$H/.config"; do
+    [ -d "$d" ] || install -d -o player -g player "$d"
+done
+chmod 0751 "$H"
+chown -R player:player "$H" 2>/dev/null
+# Shared library: written by the API (imports) and by the player session (saves).
+chown -R player:nexora-media "$H/Games" "$H/Pictures/Wallpapers"
+chmod -R u+rwX,g+rwX,o-rwx "$H/Games" "$H/Pictures/Wallpapers"
+find "$H/Games" "$H/Pictures/Wallpapers" -type d -exec chmod g+s {} + 2>/dev/null
+chmod 0711 "$H/Pictures"
+chown -R nexora:nexora /etc/nexora /var/lib/nexora /var/log/nexora 2>/dev/null
+chmod 0750 /etc/nexora /var/lib/nexora
+# Backups stay root-only (written by the privileged helper).
+if [ -d /var/lib/nexora/backups ]; then chown -R root:root /var/lib/nexora/backups; chmod 0700 /var/lib/nexora/backups; fi
+exit 0

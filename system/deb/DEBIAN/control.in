@@ -1,0 +1,17 @@
+Package: nexora-core
+Version: @VERSION@
+Architecture: all
+Maintainer: NEXORA OS contributors <noreply@nexora-os.invalid>
+Section: games
+Priority: optional
+Depends: python3 (>= 3.11), python3-fastapi, python3-uvicorn, python3-psutil, python3-python-multipart, python3-evdev,
+ openssl, curl, xdotool, xinit, openbox, unclutter-xfixes, chromium, network-manager, nftables, avahi-daemon,
+ x11vnc, novnc, python3-websockify, flatpak, fdisk, e2fsprogs, iputils-ping, iproute2, util-linux, systemd
+Recommends: retroarch, gamemode, fail2ban, openssh-server, pipewire-audio, wireplumber, zram-tools
+Homepage: https://github.com/LIPMO/Nexora-os
+Description: NEXORA OS — console interface, API and system services
+ Live USB gaming system: TV interface for controllers, retro gaming,
+ mini store, cloud gaming and Moonlight, web dashboard, backups and
+ a privileged helper limited to allow-listed actions.
+ .
+ YOUR GAME. YOUR CONTROL.

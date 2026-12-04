@@ -1,0 +1,2 @@
+# Every new disk triggers the NEXORA disk guard: internal disks are set read-only.
+ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", TAG+="systemd", ENV{SYSTEMD_WANTS}+="nexora-diskguard.service"

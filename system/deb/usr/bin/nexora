@@ -1,0 +1,3 @@
+#!/bin/sh
+# NEXORA command line entry point.
+exec /usr/bin/python3 -m nexora.cli "$@"

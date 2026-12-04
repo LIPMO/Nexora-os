@@ -1,0 +1,30 @@
+label nexora
+	menu label ^NEXORA OS
+	menu default
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@ persistence persistence-label=nexora-data persistence-media=removable-usb
+
+label nexora-safegfx
+	menu label NEXORA OS - ^graphismes sans echec (GT 710 / ecran noir)
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@ persistence persistence-label=nexora-data persistence-media=removable-usb nomodeset nexora.safegfx=1
+
+label nexora-nopersist
+	menu label NEXORA OS - session ^temporaire (sans persistance)
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@
+
+label nexora-toram
+	menu label NEXORA OS - charge en memoire (^toram)
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@ toram
+
+label nexora-fsck
+	menu label NEXORA OS - ^reparer la persistance
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@ persistence persistence-label=nexora-data persistence-media=removable-usb forcefsck

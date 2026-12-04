@@ -1,0 +1,28 @@
+#!/bin/sh
+# Runs at every boot (idempotent): per-installation secrets and permissions.
+set -eu
+umask 077
+TLS=/etc/nexora/tls
+mkdir -p "$TLS"
+HOST=$(cat /etc/hostname 2>/dev/null || echo nexora)
+
+# 1. Self-signed TLS certificate for the dashboard, unique to this USB key.
+if [ ! -s "$TLS/cert.pem" ] || [ ! -s "$TLS/key.pem" ]; then
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650 \
+        -subj "/CN=${HOST}.local/O=NEXORA OS" \
+        -addext "subjectAltName=DNS:${HOST}.local,DNS:${HOST},DNS:nexora.local,DNS:localhost,IP:127.0.0.1" \
+        -keyout "$TLS/key.pem.tmp" -out "$TLS/cert.pem.tmp" >/dev/null 2>&1
+    mv "$TLS/key.pem.tmp" "$TLS/key.pem"
+    mv "$TLS/cert.pem.tmp" "$TLS/cert.pem"
+    echo "nexora-firstboot: certificat TLS généré"
+fi
+chown -R nexora:nexora "$TLS"
+chmod 0700 "$TLS"; chmod 0600 "$TLS/key.pem"; chmod 0644 "$TLS/cert.pem"
+
+# 2. SSH host keys are never shipped in the image: generate them for this key.
+if ! ls /etc/ssh/ssh_host_*_key >/dev/null 2>&1; then
+    ssh-keygen -A >/dev/null 2>&1 && echo "nexora-firstboot: clés SSH générées"
+fi
+
+# 3. Ownership of NEXORA data (also needed after a backup restore).
+/usr/lib/nexora/fix-permissions

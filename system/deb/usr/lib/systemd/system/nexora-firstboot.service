@@ -1,0 +1,14 @@
+[Unit]
+Description=NEXORA preparation (certificates, SSH keys, permissions)
+DefaultDependencies=no
+After=local-fs.target systemd-sysusers.service systemd-tmpfiles-setup.service
+Before=nexora-api.service nexora-admin.service nexora-helper.socket ssh.service display-manager.service getty@tty1.service
+ConditionPathExists=!/etc/nexora/.disabled
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/nexora/firstboot
+
+[Install]
+WantedBy=multi-user.target

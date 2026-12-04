@@ -1,0 +1,27 @@
+#!/bin/sh
+# live-build configuration for NEXORA OS (Debian 13 "trixie", amd64, Live USB only).
+set -e
+lb config noauto \
+    --mode debian \
+    --distribution trixie \
+    --architectures amd64 \
+    --archive-areas "main contrib non-free non-free-firmware" \
+    --parent-archive-areas "main contrib non-free non-free-firmware" \
+    --binary-images iso-hybrid \
+    --bootloaders "grub-efi,syslinux" \
+    --debian-installer none \
+    --apt-recommends false \
+    --apt-indices false \
+    --firmware-binary false \
+    --firmware-chroot false \
+    --security true \
+    --updates true \
+    --linux-flavours amd64 \
+    --memtest none \
+    --chroot-squashfs-compression-type zstd \
+    --iso-application "NEXORA OS" \
+    --iso-publisher "NEXORA OS - https://github.com/LIPMO/Nexora-os" \
+    --iso-volume "NEXORA" \
+    --image-name "nexora-os" \
+    --bootappend-live "boot=live quiet splash loglevel=3" \
+    "${@}"

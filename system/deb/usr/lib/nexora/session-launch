@@ -1,0 +1,6 @@
+#!/bin/sh
+# Session agent (games/apps launcher, Xbox Guide button). Restarted if it stops.
+while true; do
+    /usr/bin/nexora session 2>>"$HOME/.cache/nexora-session.log"
+    sleep 2
+done

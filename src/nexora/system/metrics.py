@@ -57,7 +57,10 @@ def storage(paths) -> list[dict]:
     """Usage of the filesystems that matter on a live system."""
     out = []
     seen = set()
-    candidates = [("Système (overlay)", "/"), ("Persistance", str(paths.persistence_mount)),
+    # live-boot mounts each persistence partition under /run/live/persistence/<device>
+    pers = paths.persistence_mount
+    pers_mounts = sorted(str(d) for d in pers.iterdir() if d.is_dir()) if pers.is_dir() else []
+    candidates = [("Système (overlay)", "/"), *[("Persistance", m) for m in pers_mounts],
                   ("Support Live", str(paths.live_medium)), ("Données joueur", str(paths.player_home))]
     if psutil is None:
         return out

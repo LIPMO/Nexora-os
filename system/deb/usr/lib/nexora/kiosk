@@ -1,0 +1,21 @@
+#!/bin/sh
+# Console interface: Chromium in kiosk mode, window class "nexora-ui".
+URL=http://127.0.0.1:8080/
+PROFILE="$HOME/.config/nexora-ui"
+mkdir -p "$PROFILE" "$HOME/.cache"
+EXTRA=""
+if grep -qw "nexora.safegfx" /proc/cmdline; then EXTRA="--disable-gpu --disable-gpu-compositing"; fi
+while true; do
+    # Wait for the API (up to 2 minutes) before showing the interface.
+    i=0
+    while [ $i -lt 120 ] && ! curl -fs -o /dev/null "${URL}api/health"; do sleep 1; i=$((i + 1)); done
+    # Never show "Chromium did not shut down correctly".
+    [ -f "$PROFILE/Default/Preferences" ] && sed -i 's/"exit_type":"Crashed"/"exit_type":"Normal"/; s/"exited_cleanly":false/"exited_cleanly":true/' "$PROFILE/Default/Preferences"
+    # shellcheck disable=SC2086
+    chromium --kiosk --class=nexora-ui --user-data-dir="$PROFILE" --app="$URL" \
+        --no-first-run --noerrdialogs --disable-infobars --disable-session-crashed-bubble \
+        --disable-translate --disable-features=Translate,MediaRouter --password-store=basic \
+        --autoplay-policy=no-user-gesture-required --overscroll-history-navigation=0 \
+        --check-for-update-interval=31536000 $EXTRA >>"$HOME/.cache/nexora-kiosk.log" 2>&1
+    sleep 2
+done

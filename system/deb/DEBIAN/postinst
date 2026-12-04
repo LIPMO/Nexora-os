@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    systemd-sysusers nexora.conf >/dev/null 2>&1 || systemd-sysusers || true
+    if ! getent passwd nexora >/dev/null; then
+        adduser --system --group --home /var/lib/nexora --no-create-home nexora
+    fi
+    for g in nexora-session nexora-media nexora-ssh; do getent group "$g" >/dev/null || addgroup --system "$g"; done
+    adduser nexora nexora-session >/dev/null 2>&1 || true
+    adduser nexora nexora-media >/dev/null 2>&1 || true
+    systemd-tmpfiles --create nexora.conf >/dev/null 2>&1 || true
+    if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi
+    for u in nexora-firstboot.service nexora-diskguard.service nexora-helper.socket nexora-api.service nexora-admin.service nexora-backup.timer nexora-selftest.service; do
+        deb-systemd-helper enable "$u" >/dev/null 2>&1 || systemctl enable "$u" >/dev/null 2>&1 || true
+    done
+    if [ -d /run/systemd/system ]; then
+        systemctl try-restart nexora-api.service nexora-admin.service >/dev/null 2>&1 || true
+    fi
+fi
+exit 0

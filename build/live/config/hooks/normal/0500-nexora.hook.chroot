@@ -1,0 +1,76 @@
+#!/bin/sh
+# NEXORA image configuration (runs inside the chroot during the build).
+set -eu
+
+echo "I: NEXORA hook: comptes, services, sécurité"
+
+# 1. No live-config: it would create a default "user" account with a known password and passwordless sudo.
+if dpkg -s live-config >/dev/null 2>&1; then
+    apt-get purge -y live-config live-config-systemd || true
+fi
+
+# 2. Groups and accounts.
+for g in nexora nexora-session nexora-media nexora-ssh; do getent group "$g" >/dev/null || addgroup --system "$g"; done
+getent passwd nexora >/dev/null || adduser --system --ingroup nexora --home /var/lib/nexora --no-create-home nexora
+adduser nexora nexora-session; adduser nexora nexora-media
+
+# player: the console session (autologin on tty1, no password, no sudo).
+if ! getent passwd player >/dev/null; then
+    adduser --disabled-password --gecos "NEXORA Player" --uid 1000 player
+fi
+passwd -l player >/dev/null
+for g in audio video input render plugdev netdev bluetooth nexora-media nexora-session; do
+    getent group "$g" >/dev/null && adduser player "$g" >/dev/null
+done
+cp -a /usr/share/nexora/player-skel/. /home/player/
+mkdir -p /home/player/.cache /home/player/Games/roms /home/player/Games/bios /home/player/Games/saves /home/player/Games/states /home/player/Pictures/Wallpapers
+chown -R player:player /home/player
+
+# nxadmin: SSH administrator. Locked until the first-boot wizard sets the administrator password.
+if ! getent passwd nxadmin >/dev/null; then
+    adduser --disabled-password --gecos "NEXORA SSH administrator" nxadmin
+fi
+passwd -l nxadmin >/dev/null
+adduser nxadmin sudo >/dev/null; adduser nxadmin nexora-ssh >/dev/null
+passwd -l root >/dev/null
+
+# 3. Locale and time zone.
+sed -i 's/^# *\(fr_FR.UTF-8\)/\1/; s/^# *\(en_US.UTF-8\)/\1/' /etc/locale.gen
+locale-gen
+ln -sf /usr/share/zoneinfo/Europe/Paris /etc/localtime
+echo "Europe/Paris" > /etc/timezone
+
+# 4. Services: only what is needed is enabled.
+rm -f /etc/ssh/ssh_host_*            # regenerated per USB key at first boot
+systemctl disable ssh.service ssh.socket 2>/dev/null || true
+systemctl enable nftables.service NetworkManager.service avahi-daemon.service zramswap.service bluetooth.service fail2ban.service
+systemctl enable nexora-firstboot.service nexora-diskguard.service nexora-helper.socket nexora-api.service nexora-admin.service nexora-backup.timer nexora-selftest.service
+systemctl mask apt-daily.timer apt-daily-upgrade.timer man-db.timer e2scrub_all.timer e2scrub_reap.service 2>/dev/null || true
+systemctl set-default multi-user.target
+# No automatic mounting of internal disks; no swap partitions are activated (live-boot default).
+
+# 5. Flathub remote (verified repository file shipped in nexora-core; only used when the user installs an app).
+flatpak remote-add --if-not-exists --system flathub /usr/share/nexora/flathub.flatpakrepo
+
+# 6. Chromium policies: no password storage, no sign-in or sync, no telemetry.
+mkdir -p /etc/chromium/policies/managed
+cat > /etc/chromium/policies/managed/nexora.json <<'JSON'
+{
+  "PasswordManagerEnabled": false,
+  "BrowserSignin": 0,
+  "SyncDisabled": true,
+  "TranslateEnabled": false,
+  "MetricsReportingEnabled": false,
+  "DefaultBrowserSettingEnabled": false,
+  "PromotionsEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "BackgroundModeEnabled": false
+}
+JSON
+
+# 7. Image hygiene.
+rm -f /var/lib/dbus/machine-id /etc/machine-id && touch /etc/machine-id
+apt-get clean
+rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin /tmp/* /root/.cache
+echo "I: NEXORA hook terminé"

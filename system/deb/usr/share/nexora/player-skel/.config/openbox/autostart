@@ -1,0 +1,4 @@
+# NEXORA session programs (started by openbox-session).
+unclutter --timeout 2 --jitter 4 --ignore-scrolling &
+/usr/lib/nexora/session-launch &
+/usr/lib/nexora/kiosk &

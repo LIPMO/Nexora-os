@@ -82,7 +82,7 @@ def game_spec(paths: Paths, gid: str, emulator_index: int | None = None, avail=N
     if missing:
         raise LaunchError("BIOS manquant : " + ", ".join(missing) + " (à placer dans Games/bios)")
     if emu["type"] == "libretro":
-        cfg = write_retroarch_config(paths, systems)
+        cfg = retroarch_config_path(paths)  # written by the session agent (player) before launch
         argv = ["retroarch", "--fullscreen", "--config", str(cfg), "-L", core_path(systems, emu["core"]), str(rom)]
     else:
         argv = [a.format(rom=str(rom), bios=str(paths.bios), romdir=str(rom.parent)) for a in emu["command"]]

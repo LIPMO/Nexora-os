@@ -1,0 +1,13 @@
+[Unit]
+Description=NEXORA privileged helper socket
+After=nexora-firstboot.service
+
+[Socket]
+ListenStream=/run/nexora/helper.sock
+SocketUser=root
+SocketGroup=nexora
+SocketMode=0660
+Accept=no
+
+[Install]
+WantedBy=sockets.target

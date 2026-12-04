@@ -1,0 +1,13 @@
+[Unit]
+Description=NEXORA boot self-test (automated VM tests only)
+ConditionKernelCommandLine=nexora.selftest
+After=multi-user.target nexora-api.service nexora-admin.service getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nexora selftest
+StandardOutput=journal+console
+TimeoutStartSec=15min
+
+[Install]
+WantedBy=multi-user.target
