@@ -33,7 +33,7 @@ const watch = (p) => {
   await tv.reload();
   await tv.waitForSelector(".tile, .card");
   await shot(tv, "tv-03-home");
-  for (const v of ["games", "cloud", "moonlight", "store", "settings"]) {
+  for (const v of ["games", "cloud", "moonlight", "store", "settings", "install"]) {
     await tv.evaluate((v) => window.nexora.go(v), v);
     await tv.waitForTimeout(600);
     assert.ok(await tv.locator("#view h1").count() > 0, `view ${v} renders a title`);

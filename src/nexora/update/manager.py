@@ -33,13 +33,14 @@ def preflight(ctx: Context, require_persistence: bool = True) -> dict:
     free = shutil.disk_usage(ctx.paths.root).free
     pers = persistence.status(ctx)
     problems = []
-    if require_persistence and not pers["active"]:
+    installed = bool(pers.get("installed"))      # installed on a disk: changes are kept anyway
+    if require_persistence and not installed and not pers["active"]:
         problems.append("persistance inactive : les mises à jour seraient perdues au redémarrage")
     if free < MIN_FREE:
         problems.append(f"espace libre insuffisant ({free // 1024**2} Mo, 1536 Mo requis)")
     if pers.get("state") and "clean" not in pers["state"]:
         problems.append(f"système de fichiers de persistance non sain ({pers['state']})")
-    return {"ok": not problems, "problems": problems, "free": free, "persistence": pers["active"]}
+    return {"ok": not problems, "problems": problems, "free": free, "persistence": pers["active"], "installed": installed}
 
 
 def run(ctx: Context, backup_fn, progress=lambda p, m: None, require_persistence: bool = True) -> dict:

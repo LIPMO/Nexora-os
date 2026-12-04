@@ -4,6 +4,19 @@ Format inspiré de *Keep a Changelog* ; versions selon *Semantic Versioning*.
 
 ## [Non publié]
 
+### Ajouté
+- **Installation optionnelle sur un disque dur** (demande utilisateur : place insuffisante sur la clé pour Steam et Big Picture) :
+  - entrée de démarrage « Installer NEXORA OS sur un disque dur » et bouton dans *Administration → Disques* ;
+  - le disque entier est effacé, après confirmation tapée `EFFACER`, depuis la TV uniquement ;
+  - copie optionnelle des jeux, sauvegardes, comptes et réglages ;
+  - démarrage UEFI (Secure Boot, chaîne signée Debian) et BIOS, entrée « graphismes sans échec ».
+- Test VM `install` : installation, puis démarrage du disque en BIOS et en UEFI avec Secure Boot.
+- Construction sous Windows (WSL2) documentée ; fins de ligne LF imposées par `.gitattributes`.
+
+### Modifié
+- Le disk guard considère le disque de `/` comme disque système sur une installation.
+- Mises à jour et sauvegardes automatiques fonctionnent sans persistance USB sur un système installé.
+
 ## [0.1.0] — 2026-12-04 — première version de développement
 
 > Version de développement, **non testée sur matériel physique**. Testée automatiquement : tests unitaires et API, tests d'interface Playwright, démarrage et persistance en machine virtuelle QEMU.

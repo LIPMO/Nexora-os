@@ -7,7 +7,7 @@ Merci de **ne pas ouvrir d'issue publique**. Utilisez le signalement privé de G
 ## Modèle de sécurité
 
 **Ce que NEXORA protège** :
-- **les disques internes** : jamais modifiés, lecture seule forcée (`nexora-diskguard`), aucun swap interne ;
+- **les disques internes** : lecture seule forcée (`nexora-diskguard`), aucun swap interne. Seule exception : l'installation sur disque, qui exige un choix explicite **sur la TV** (jamais depuis le réseau). Elle refuse la clé de démarrage, les disques montés ou trop petits et un disque dont la taille a changé depuis la sélection, et demande de taper `EFFACER` ;
 - **l'accès distant** : rien n'est exposé hors du réseau local. Le pare-feu nftables bloque tout en entrée par défaut, l'application vérifie l'adresse source, et SSH comme VNC sont désactivés par défaut ;
 - **les comptes** : mots de passe hachés en scrypt (N=2^14, r=8, p=1, sel aléatoire). Codes PIN également hachés. Sessions expirables (12 h, 30 min d'inactivité). Verrouillage progressif après 5 échecs. Cookies `HttpOnly; Secure; SameSite=Strict` et en-tête anti-CSRF ;
 - **les secrets** : NEXORA **ne demande ni ne stocke les mots de passe des services** (Xbox, NVIDIA, Steam), qui se connectent sur leurs propres pages. Les mots de passe Wi-Fi sont écrits uniquement dans le fichier de configuration NetworkManager (0600 root), jamais sur une ligne de commande, jamais dans les journaux, jamais réaffichés. Le gestionnaire de mots de passe de Chromium est désactivé par politique ;

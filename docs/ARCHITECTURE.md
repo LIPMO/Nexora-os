@@ -96,6 +96,13 @@ L'état partagé entre les processus console et administration passe par SQLite 
 5. tty1 ouvre la session automatique, qui lance `startx` puis openbox, le kiosk Chromium et l'agent de session.
 6. Au premier démarrage, l'assistant guide les étapes : langue, réseau, manette, persistance, compte administrateur, préférences, services.
 
+## Installation sur disque (optionnelle)
+
+- Module `system/installer.py`, action helper `system.install`, routes `GET/POST /api/system/install`, vue TV `install`, entrée de démarrage `nexora.installer=1`.
+- Étapes : vérifications → `wipefs` → GPT (`sfdisk`) → `mkfs.vfat`/`mkfs.ext4` → `unsquashfs` de `live/filesystem.squashfs` → copie optionnelle de `/etc/nexora`, `/var/lib/nexora`, `/home/player` → `fstab` et marqueur `/etc/nexora/installed` → purge de live-boot, `update-initramfs` → `grub-install` (EFI signé `--bootloader-id=debian` + chemin de secours `EFI/BOOT`, et `i386-pc`) → `grub-mkconfig`.
+- Pendant l'installation, le disque cible est inscrit dans `/run/nexora/install-target` : le disk guard le laisse en écriture, puis le reprotège à la fin.
+- Système installé : `disks.boot_disk` renvoie le disque de `/` ; la persistance USB, inutile, est masquée ; sauvegardes et mises à jour fonctionnent sans elle.
+
 ## Persistance
 
 - La partition ext4 `nexora-data` est ajoutée **dans l'espace libre de la clé de démarrage uniquement**. `sfdisk --append` est refusé si le disque n'est pas USB ou amovible, si la table n'est pas DOS, ou s'il n'y a plus de place.

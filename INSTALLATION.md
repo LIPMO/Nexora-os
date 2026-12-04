@@ -1,4 +1,4 @@
-# Installation de NEXORA OS sur une clé USB
+# Installation de NEXORA OS (clé USB, et disque dur en option)
 
 NEXORA OS **ne s'installe jamais sur l'ordinateur**. Il démarre depuis une clé USB, et vos disques internes ne sont pas modifiés.
 
@@ -68,6 +68,18 @@ NEXORA ne fournit **aucun jeu ni BIOS commercial**. Utilisez vos propres sauvega
 - dashboard web → **Jeux** → choisir le système → glisser les fichiers ;
 - ou par SSH dans `~player/Games/roms/<système>/` ;
 - les BIOS vont dans `Games/bios` : NEXORA vérifie leur empreinte MD5 et indique ceux qui manquent.
+
+## 6. (Optionnel) Installer NEXORA sur un disque dur
+
+La clé manque de place pour Steam, de gros jeux ou beaucoup d'applications ? NEXORA peut être installé sur un disque de l'ordinateur. **Le disque choisi est entièrement effacé.** Il n'y a pas de double démarrage avec Windows ni de redimensionnement : utilisez un disque dédié, ou acceptez de perdre son contenu.
+
+1. Démarrez sur la clé et choisissez **« Installer NEXORA OS sur un disque dur »** dans le menu de démarrage. Vous pouvez aussi passer par *Administration → Disques et persistance → Installer NEXORA sur un disque dur…*.
+2. Choisissez le disque. La clé NEXORA n'est jamais proposée. Un disque trop petit (moins de 16 Go) ou dont des partitions sont montées est refusé. Les partitions Windows (NTFS, BitLocker) sont signalées.
+3. Choisissez de **copier vos données** (jeux, sauvegardes, comptes, réglages) ou de faire une installation vierge. Les applications du Store sont à réinstaller ensuite : elles prendront alors la place du disque.
+4. Tapez **EFFACER** au clavier virtuel pour confirmer. L'installation prend de 5 à 20 minutes.
+5. Éteignez, **retirez la clé**, rallumez. Si le PC ne démarre pas tout seul sur le disque, choisissez-le (ou « NEXORA OS ») dans le menu de démarrage du PC.
+
+Le disque installé démarre en **UEFI**, Secure Boot compris (chaîne signée Debian), et en **BIOS**. Le menu de démarrage du disque garde une entrée « graphismes sans échec ». Les autres disques internes restent en lecture seule. L'installation se lance uniquement depuis la TV, jamais depuis le dashboard web. Gardez la clé : elle reste un système de secours complet.
 
 ## Construire l'ISO soi-même
 

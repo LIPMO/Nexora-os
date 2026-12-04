@@ -21,7 +21,8 @@ Non commencée · En développement · Implémentée · Testée (automatiquement
 |---|---|---|
 | Système | ISO Live USB hybride (UEFI + BIOS) | Testée (build et démarrage en VM BIOS) — En attente de test physique |
 | Système | Menu de démarrage (normal, sans échec, temporaire, toram, réparation) | Implémentée — En attente de test physique |
-| Système | Aucune installation, disques internes en lecture seule (diskguard + udev) | Testée (unitaires et VM : disque virtio protégé à chaque démarrage) — En attente de test physique |
+| Système | Sans installation, disques internes en lecture seule (diskguard + udev) | Testée (unitaires et VM : disque virtio protégé à chaque démarrage) — En attente de test physique |
+| Système | Installation optionnelle sur disque dur entier (confirmation tapée, TV uniquement, UEFI Secure Boot + BIOS) | Testée (unitaires et API) — test VM : voir plus bas — En attente de test physique |
 | Système | Persistance USB : création par l'assistant ou `make-usb.sh`, recherche limitée aux supports USB | Testée (VM : création, écriture, relecture après redémarrage) — En attente de test physique |
 | Système | Protection contre les coupures : journal ext4, écritures atomiques, SQLite WAL, `forcefsck` | Implémentée — En attente de test physique (coupure réelle) |
 | Système | zram, journald borné, pas de swap disque | Implémentée |

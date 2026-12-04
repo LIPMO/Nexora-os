@@ -9,7 +9,8 @@ NEXORA OS est un système **Live USB de jeu** pour PC modestes, basé sur Debian
 
 ## Fonctionnalités
 
-- **Live USB uniquement** : pas d'installation, pas de partitionnement interne. Les disques internes sont en lecture seule forcée. La persistance chiffrée n'est pas encore disponible (voir [SECURITY.md](SECURITY.md)).
+- **Live USB d'abord** : sans installation, rien n'est écrit sur les disques internes, qui sont en lecture seule forcée. La persistance chiffrée n'est pas encore disponible (voir [SECURITY.md](SECURITY.md)).
+- **Installation sur disque dur en option** : quand la clé manque de place (Steam, gros jeux), NEXORA s'installe sur un disque entier choisi à la manette, avec confirmation tapée. Le disque démarre en UEFI (Secure Boot compris) et en BIOS. Pas de double démarrage avec Windows.
 - **Persistance sur la clé** : la partition `nexora-data` est créée par l'assistant. Une entrée de démarrage permet de réparer la persistance, et des sauvegardes vérifiées (SHA-256) sont faites automatiquement.
 - **Interface TV 1080p** sombre, accents verts, entièrement pilotable à la manette :
   - A valider, B retour, X options, Y administration, LB/RB onglets, Menu menu rapide, View tableau de bord ;

@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 PY=${PYTHON:-.venv/bin/python}
 WORK=$(mktemp -d)
 OUT=${1:-$WORK/screenshots}
-mkdir -p "$OUT" "$WORK/root"
+mkdir -p "$OUT" "$WORK/root/run/live/medium/live"
+touch "$WORK/root/run/live/medium/live/filesystem.squashfs"  # pretend to be a Live session (installer view)
 cleanup() { kill "${PIDS[@]}" 2>/dev/null || true; rm -rf "$WORK/root"; }
 trap cleanup EXIT
 PIDS=()

@@ -147,3 +147,12 @@ def test_status(live):
     (live.paths.root / "proc").mkdir()
     (live.paths.root / "proc/cmdline").write_text("boot=live nexora.installer=1 quiet\n")
     assert installer.status(live)["installer_mode"]
+
+
+def test_update_preflight_does_not_require_usb_persistence_once_installed(ctx):
+    from nexora.update import manager as update
+    assert any("persistance" in p for p in update.preflight(ctx)["problems"])
+    ctx.paths.etc.mkdir(parents=True, exist_ok=True)
+    (ctx.paths.etc / "installed").write_text("{}")
+    pf = update.preflight(ctx)
+    assert pf["installed"] and not any("persistance" in p for p in pf["problems"])

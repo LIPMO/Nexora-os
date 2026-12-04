@@ -53,3 +53,10 @@ Chaque décision indique le contexte, le choix retenu et ses conséquences.
 ## D10 — Mises à jour sûres
 
 - **Choix** : avant toute mise à jour, des vérifications préalables (persistance active, ≥ 1,5 Go libres, système de fichiers propre) puis une sauvegarde `pre-update`. La mise à jour lance `apt-get dist-upgrade`, puis `dpkg --configure -a` et `apt-get -f install` en cas d'échec, puis `dpkg --audit`. La dernière sauvegarde valide n'est jamais supprimée.
+
+## D11 — Installation optionnelle sur un disque entier
+
+- **Contexte** : la consigne initiale était « Live USB uniquement ». En pratique, une clé USB manque vite de place pour Steam, Big Picture et les gros jeux. L'utilisateur a demandé de pouvoir choisir entre le démarrage Live et une installation sur disque dur.
+- **Choix** : un installateur qui **efface un disque entier** choisi sur la TV. Le disque est validé par son chemin *et* sa taille, et l'utilisateur doit taper `EFFACER`. Le système est copié depuis l'image squashfs de la clé (pas de téléchargement), live-boot est retiré, puis on installe GRUB signé (shim Microsoft, GRUB et noyau Debian) pour l'UEFI avec Secure Boot, ainsi que GRUB BIOS. Table GPT : BIOS boot 1 Mio, EFI 512 Mio, racine ext4.
+- **Pas de double démarrage ni de redimensionnement** : redimensionner une partition Windows (BitLocker, hibernation, démarrage rapide) peut faire perdre des données. Ce n'est pas un risque acceptable pour un installateur piloté à la manette.
+- **Conséquences** : la règle « aucun disque interne modifié » devient « aucun disque interne modifié **sans choix explicite** ». L'installation se lance uniquement depuis la console TV (accès physique), jamais depuis le réseau. Sur un système installé, son propre disque est le disque « système » et les autres disques internes restent en lecture seule.

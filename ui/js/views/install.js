@@ -106,5 +106,5 @@ export default async function install({ app }) {
   }
 
   await draw();
-  return { el, hints: [["A", "Choisir"], ["B", "Retour"]], onBack: () => busy };
+  return { el, hints: [], onBack: () => busy };
 }

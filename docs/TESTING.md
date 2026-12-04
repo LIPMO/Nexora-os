@@ -15,6 +15,7 @@ Les tests unitaires et API couvrent :
 - la sécurité : scrypt, PIN, politique réseau local, verrouillage, CSRF, sessions, interdiction de l'admin à distance sans connexion ;
 - les disques : classification interne / externe / démarrage, refus d'écrire sur un disque interne, montage interne en lecture seule ;
 - la persistance : planification, refus hors USB ;
+- l'installation sur disque : la clé n'est jamais proposée, refus des disques montés, trop petits ou changés, étapes et configuration GRUB/fstab, nettoyage en cas d'échec, console TV uniquement, confirmation tapée ;
 - le Wi-Fi : le secret n'apparaît jamais dans les arguments ni dans les journaux ;
 - le Store : validation du catalogue, dépendances, refus des sources non vérifiées, erreurs GPG ;
 - les sauvegardes : SHA-256, rotation qui conserve la dernière sauvegarde valide, restauration qui refuse les chemins hors des dossiers prévus et les liens ;
@@ -34,6 +35,7 @@ QEMU (q35, 4 Go, KVM si disponible, sinon émulation TCG). L'ISO est copiée sur
 | Test | Vérifie |
 |---|---|
 | `boot` | Démarrage live-boot, helper, API console, dashboard HTTPS, interface servie, nftables, NetworkManager, protection des disques internes (lecture seule effective), SSH désactivé par défaut, serveur X, kiosk Chromium, agent de session. Depuis l'hôte : dashboard HTTPS joignable via le NAT (réseau privé), certificat. Capture de l'écran TV |
+| `install` | 1) depuis la clé, installation par le helper sur un disque de 20 Go qui imite un PC Windows (copie des données comprise) ; 2) démarrage du disque seul en **BIOS** ; 3) démarrage du disque seul en **UEFI avec Secure Boot actif** (OVMF, clés Microsoft). Le système installé repasse l'auto-test complet |
 | `persistence` | 1) création de la partition `nexora-data` par le helper, sur la clé de démarrage (vrai chemin de code) ; 2) redémarrage avec persistance et écriture d'un marqueur ; 3) nouveau redémarrage et relecture du marqueur |
 
 Les résultats et captures sont dans `out/vm-test/` (artefact CI `vm-test-results`).

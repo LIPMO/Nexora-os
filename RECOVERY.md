@@ -39,6 +39,12 @@ NEXORA supprime le profil après un échec : rien n'est conservé. Ressaisissez 
 
 Relancez *Administration → Mises à jour → Installer*. La procédure exécute d'abord `dpkg --configure -a` et `apt-get -f install`, puis vérifie avec `dpkg --audit`. Une sauvegarde `pre-update` a été faite avant la première tentative.
 
+## NEXORA installé sur disque ne démarre plus
+
+1. Redémarrez et choisissez l'entrée **« NEXORA OS (graphismes sans échec) »** du menu GRUB (maintenez Maj ou Échap au démarrage pour l'afficher).
+2. Sinon, démarrez sur la **clé NEXORA** : vos données sur le disque restent intactes. Depuis la clé, le disque installé est en lecture seule : *Administration → Disques* permet de le monter pour récupérer des fichiers.
+3. En dernier recours, réinstallez depuis la clé (*Installer NEXORA OS sur un disque dur*). Le disque est alors effacé : faites d'abord une sauvegarde et exportez-la sur un autre support USB.
+
 ## Repartir de zéro
 
 Réécrivez la clé avec `scripts/make-usb.sh` ou Etcher. **Exportez d'abord vos sauvegardes** sur un autre support USB.
