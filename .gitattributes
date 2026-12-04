@@ -1,0 +1,7 @@
+# Scripts, hooks and systemd units must keep Unix line endings, even when cloned on Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.gz binary

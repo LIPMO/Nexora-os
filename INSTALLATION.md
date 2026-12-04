@@ -71,7 +71,24 @@ NEXORA ne fournit **aucun jeu ni BIOS commercial**. Utilisez vos propres sauvega
 
 ## Construire l'ISO soi-même
 
-Prérequis : Linux avec Docker (le build utilise un conteneur privilégié Debian 13).
+Prérequis : Linux avec Docker (le build utilise un conteneur privilégié Debian 13), environ 15 Go libres et une connexion Internet.
+
+### Sous Windows (WSL2) — non testé par le projet
+
+Le build fonctionne en principe sous Windows 10/11 via WSL2, mais il **doit se faire dans le système de fichiers Linux de WSL** (par exemple `~/Nexora-os`), jamais dans `C:\` ou `/mnt/c` : live-build crée un chroot avec des fichiers spéciaux que NTFS ne gère pas.
+
+1. PowerShell en administrateur : `wsl --install -d Ubuntu`, puis redémarrer et créer l'utilisateur Ubuntu.
+2. Installer **Docker Desktop** et activer *Settings → Resources → WSL integration → Ubuntu* (ou installer Docker directement dans Ubuntu : `sudo apt install docker.io`).
+3. Dans le terminal **Ubuntu** :
+   ```sh
+   sudo apt update && sudo apt install -y git
+   cd ~ && git clone https://github.com/LIPMO/Nexora-os.git && cd Nexora-os
+   sudo scripts/build-iso.sh
+   cp out/nexora-os-*-amd64.iso* /mnt/c/Users/<VotreNomWindows>/Downloads/
+   ```
+4. Écrire la clé avec Rufus (mode DD) ou balenaEtcher.
+
+### Commandes
 
 ```sh
 scripts/build-iso.sh            # produit out/nexora-os-<version>-amd64.iso + .sha256
