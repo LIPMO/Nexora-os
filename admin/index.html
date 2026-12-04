@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>NEXORA — Dashboard</title>
+  <link rel="icon" href="/static/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <img src="/static/assets/logo.svg" alt="" class="login-logo">
+      <h1>NEXORA</h1>
+      <p class="slogan">YOUR GAME. YOUR CONTROL.</p>
+      <label>Utilisateur<input name="username" autocomplete="username" required maxlength="32"></label>
+      <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <button class="btn primary" type="submit">Se connecter</button>
+      <p class="error" id="login-error" role="alert"></p>
+      <p class="muted small">Accès réservé au réseau local. Le compte administrateur se crée sur la console lors du premier démarrage.</p>
+    </form>
+  </div>
+  <div id="shell" class="shell" hidden>
+    <aside id="nav" class="nav">
+      <div class="brand"><img src="/static/assets/logo.svg" alt=""><span>NEXORA</span></div>
+      <nav id="menu"></nav>
+      <div class="nav-foot"><span id="whoami" class="muted small"></span><button class="btn small" id="logout">Déconnexion</button></div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="btn icon" id="menu-toggle" aria-label="Menu">☰</button>
+        <h1 id="page-title">Vue d'ensemble</h1>
+        <span id="host" class="muted"></span>
+      </header>
+      <main id="page"></main>
+    </div>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <dialog id="dialog"></dialog>
+  <script type="module" src="/static/js/dashboard.js"></script>
+</body>
+</html>
