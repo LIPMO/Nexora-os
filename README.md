@@ -28,6 +28,18 @@ NEXORA OS est un système **Live USB de jeu** pour PC modestes, basé sur Debian
 - **Réseau** : Ethernet, Wi-Fi avec clavier virtuel (mots de passe jamais affichés ni journalisés), DNS et diagnostic guidé.
 - **Sécurité** : séparation des privilèges, pare-feu nftables, scrypt, sessions expirables, CSRF, fail2ban. Voir [SECURITY.md](SECURITY.md).
 
+## Aperçu
+
+| Interface TV (accueil) | Store |
+|---|---|
+| ![Accueil](docs/screenshots/tv-home.png) | ![Store](docs/screenshots/tv-store.png) |
+| **Administration (TV)** | **Dashboard web** |
+| ![Administration](docs/screenshots/tv-admin.png) | ![Dashboard](docs/screenshots/web-overview.png) |
+
+*Captures des tests automatisés. L'image ci-dessous vient de l'ISO démarrée dans une machine virtuelle QEMU (assistant de premier démarrage) :*
+
+![Démarrage en VM](docs/screenshots/vm-boot-setup-wizard.png)
+
 ## Matériel cible
 
 Processeur Intel 64 bits, **8 Go de RAM**, **NVIDIA GeForce GT 710** (pilote libre nouveau, voir [docs/HARDWARE.md](docs/HARDWARE.md)), manette Xbox, clé USB de 16 Go ou plus.

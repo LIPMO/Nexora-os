@@ -1,0 +1,68 @@
+# État du projet NEXORA OS
+
+**Version** : 0.1.0 (développement) · **Mise à jour** : 2026-12-04 · **Branche** : `ccr-5af18eb0-g0c9ny`
+
+## Résumé honnête
+
+- ✅ **L'ISO se construit** : Debian 13, live-build, environ 1,2 Go, UEFI et BIOS.
+- ✅ **Elle démarre en machine virtuelle** (QEMU, émulation TCG) et réussit l'auto-test : helper, API, dashboard HTTPS, pare-feu, réseau, protection des disques, SSH désactivé, serveur X, kiosk Chromium et agent de session sont tous opérationnels. L'interface TV s'affiche.
+- ✅ **126 tests automatisés passent** (unitaires et API) ; le test d'interface Playwright (console TV et dashboard) passe aussi.
+- ⏳ **Persistance en VM** : voir la section « Derniers résultats VM ».
+- ❌ **Aucun test sur matériel physique** : GT 710, manettes Xbox réelles, Wi-Fi réel et clé USB réelle restent à tester. Aucune performance n'a été mesurée.
+
+## Vocabulaire
+
+Non commencée · En développement · Implémentée · Testée (automatiquement ou en VM) · Fonctionnelle (vérifiée sur matériel) · Limitée matériellement · Incompatible · En attente de test physique
+
+## Fonctionnalités
+
+| Domaine | Fonctionnalité | Statut |
+|---|---|---|
+| Système | ISO Live USB hybride (UEFI + BIOS) | Testée (build et démarrage en VM BIOS) — En attente de test physique |
+| Système | Menu de démarrage (normal, sans échec, temporaire, toram, réparation) | Implémentée — En attente de test physique |
+| Système | Aucune installation, disques internes en lecture seule (diskguard + udev) | Testée (unitaires et VM) — En attente de test physique |
+| Système | Persistance USB : création par l'assistant ou `make-usb.sh`, recherche limitée aux supports USB | Implémentée — test VM : voir plus bas |
+| Système | Protection contre les coupures : journal ext4, écritures atomiques, SQLite WAL, `forcefsck` | Implémentée — En attente de test physique (coupure réelle) |
+| Système | zram, journald borné, pas de swap disque | Implémentée |
+| Interface | Interface TV 1080p, thème sombre et vert, navigation spatiale | Testée (Playwright, VM) |
+| Interface | Manette Xbox : A, B, X, Y, LB/RB, Menu, View, Guide (appui long pour quitter) | Implémentée — testée au clavier — En attente de test physique |
+| Interface | Clavier virtuel AZERTY, pavé PIN, plusieurs manettes | Implémentée — En attente de test physique (manettes) |
+| Interface | Assistant de premier démarrage | Testée (Playwright, VM) |
+| Interface | Personnalisation : accent, fonds d'écran, tuiles, animations | Testée (API et Playwright) |
+| Jeux | Bibliothèque, 17 systèmes, import, favoris, récents, BIOS vérifiés par MD5 | Testée (unitaires et API) |
+| Jeux | Lancement RetroArch et émulateurs autonomes (liste blanche) | Implémentée — En attente de test physique |
+| Jeux | Cœurs inclus : NES, SNES, GB/GBC, GBA, Mega Drive | Implémentée — En attente de test physique (FPS non mesurés) |
+| Store | Catalogue de 41 applications, recherche, catégories, dépendances | Testée (unitaires et API) |
+| Store | Installation, désinstallation et mise à jour apt et Flatpak avec progression et historique | Implémentée (logique testée avec commandes simulées) — En attente de test réel en VM avec réseau |
+| Cloud | Xbox Cloud Gaming, GeForce NOW (Chromium, profils séparés) | Implémentée — En attente de test physique |
+| Cloud | Steam Big Picture, Steam Link (Flatpak) | Implémentée — En attente de test physique |
+| Moonlight | Détection, appairage PIN, liste des applications, flux, réglages, diagnostic | Implémentée (testée avec simulation) — En attente de test avec un hôte Sunshine |
+| Serveur | API locale et dashboard web responsive en HTTPS | Testée (Playwright et VM : HTTPS joignable depuis l'hôte) |
+| Distant | Terminal SSH (désactivé par défaut, réseau local, fail2ban) | Implémentée — désactivation par défaut testée en VM |
+| Distant | Partage d'écran x11vnc et noVNC, contrôle soumis à acceptation sur la TV | Implémentée (flux d'approbation testé via l'API) — En attente de test réel |
+| Réseau | Ethernet, Wi-Fi (secret jamais sur la ligne de commande), DNS, diagnostic | Testée (unitaires) ; Ethernet fonctionnel en VM — Wi-Fi en attente de test physique |
+| Admin | Panneau d'administration TV et dashboard : services, disques, journaux, comptes | Testée (Playwright) |
+| Sauvegardes | Automatiques et manuelles, SHA-256, restauration sûre, conservation de la dernière sauvegarde valide, export | Testée (unitaires et API) |
+| Mises à jour | Vérifications préalables, sauvegarde, dist-upgrade, réparation | Implémentée (logique testée avec simulation) — En attente de test réel |
+| Sécurité | scrypt, sessions, verrouillage, CSRF, CSP, nftables, séparation des privilèges | Testée (unitaires, API, VM pour le pare-feu) |
+| Matériel | GT 710 (nouveau) | Limitée matériellement (pas de reclocking) — En attente de test physique |
+| Matériel | Adaptateur sans fil Xbox | Incompatible (pilote xone non inclus) |
+| Matériel | Persistance chiffrée | Non commencée |
+| CI/CD | Lint, tests, test d'interface, paquet, ISO, SHA-256, tests VM, Release en brouillon sur tag | Implémentée (workflows écrits) — premier passage sur GitHub Actions à confirmer |
+
+## Derniers résultats VM
+
+Voir `out/vm-test/summary.txt` après `scripts/test-vm.sh`.
+
+| Test | Résultat |
+|---|---|
+| boot (ISO 0.1.0, QEMU TCG, BIOS) | **PASS** : 12 vérifications OK. Dashboard HTTPS depuis l'hôte : HTTP 200. Certificat généré sur la clé |
+| persistence | en cours |
+
+## Prochaines tâches
+
+1. Tests sur matériel physique (voir [docs/TESTING.md](docs/TESTING.md)) : GT 710, manettes, Wi-Fi, clé réelle, coupure de courant.
+2. Test VM en UEFI (OVMF) et Secure Boot.
+3. Test réel d'installation Store dans la VM (réseau), Moonlight avec un hôte Sunshine.
+4. Appairage Bluetooth des manettes depuis l'interface (aujourd'hui par SSH).
+5. Traduction anglaise complète, persistance chiffrée (LUKS) en option.
