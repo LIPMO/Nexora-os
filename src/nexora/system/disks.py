@@ -1,8 +1,8 @@
 """Block device classification and internal-disk protection (Disk Guard).
 
-Rule: NEXORA runs from its USB medium only. Every disk that is neither the
-boot medium nor an external USB device is *internal* and must stay unmounted
-or read-only. Disk Guard sets internal disks read-only at the block layer
+Rule: NEXORA runs from its USB medium (or, once explicitly installed, from its
+own disk). Every disk that is neither the boot disk nor an external USB device
+is *internal* and must stay unmounted or read-only. Disk Guard sets internal disks read-only at the block layer
 (``blockdev --setro``), which also blocks accidental formatting.
 """
 from __future__ import annotations
@@ -47,11 +47,18 @@ def _mountpoints(d: dict) -> list[str]:
 
 
 def boot_disk(ctx: Context, devices: list[dict] | None = None) -> str | None:
-    """Return the path of the whole disk NEXORA booted from (``/dev/sdX``)."""
+    """Return the path of the whole disk NEXORA booted from (``/dev/sdX``).
+
+    Live session: the disk holding the live medium. Installed system: the disk holding ``/``.
+    """
     devices = devices if devices is not None else lsblk(ctx)
     medium = str(ctx.paths.live_medium)
     res = ctx.runner.run(["findmnt", "-n", "-o", "SOURCE", medium], timeout=5)
     src = res.stdout.strip() if res.ok else ""
+    if not src and (ctx.paths.etc / "installed").exists():
+        res = ctx.runner.run(["findmnt", "-n", "-o", "SOURCE", "/"], timeout=5)
+        src = res.stdout.strip() if res.ok else ""
+        medium = "/"
     by_path = {d["path"]: d for d in devices}
     if not src:
         for d in devices:
@@ -102,11 +109,16 @@ def classify(ctx: Context) -> list[dict]:
 
 def guard(ctx: Context) -> dict:
     """Set every internal disk and its partitions read-only. Returns a report."""
-    report = {"protected": [], "errors": [], "skipped_boot": None}
+    report = {"protected": [], "errors": [], "skipped_boot": None, "skipped_install": None}
+    lock = ctx.paths.run / "install-target"
+    installing = lock.read_text().strip() if lock.exists() else None
     disks = classify(ctx)
     for d in disks:
         if d["role"] == "boot":
             report["skipped_boot"] = d["path"]
+            continue
+        if d["path"] == installing:           # disk being written by the installer, chosen by the user
+            report["skipped_install"] = d["path"]
             continue
         if d["role"] != "internal":
             continue

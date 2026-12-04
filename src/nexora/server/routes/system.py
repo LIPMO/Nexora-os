@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 
 from ...config import ACCENTS, HOME_TILES, SettingsError, atomic_write
 from ...security.auth import Principal
-from ...system import disks, metrics, persistence, services
+from ...system import disks, installer, metrics, persistence, services
 from ..deps import principal, require, require_confirm, state
 from ..state import AppState
 
@@ -92,6 +92,36 @@ def setup_persistence(body: dict = Body(...), p: Principal = Depends(principal),
     require_confirm(body)
     job = st.jobs.submit("persistence", "Création de la persistance USB",
                          lambda prog: st.helper.call("persistence.setup", {}, prog))
+    return job.to_dict()
+
+
+@router.get("/system/install")
+def install_status(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return installer.status(st.ctx)
+
+
+@router.post("/system/install")
+def install(body: dict = Body(...), p: Principal = Depends(principal), st: AppState = Depends(state)):
+    # Erasing a disk is only possible in front of the TV (console, loopback), never from the network
+    # dashboard: from the installer boot entry, during first boot, or with administration unlocked.
+    if st.mode != "console":
+        raise HTTPException(403, "l'installation se lance uniquement depuis la console TV")
+    allowed = installer.installer_mode(st.ctx) or not st.settings.section("setup")["done"] or p.can("admin")
+    if not allowed:
+        raise HTTPException(403, "permission insuffisante : déverrouillez l'administration (Y)")
+    require_confirm(body)
+    if str(body.get("confirm_text", "")).strip().upper() != installer.CONFIRM_WORD:
+        raise HTTPException(428, f"tapez {installer.CONFIRM_WORD} pour confirmer")
+    disk, size = body.get("disk"), body.get("size")
+    if not isinstance(disk, str) or not isinstance(size, int) or isinstance(size, bool):
+        raise HTTPException(400, "disque invalide")
+    keep = body.get("keep_data", False)
+    if not isinstance(keep, bool):
+        raise HTTPException(400, "keep_data invalide")
+    st.db.log_event("system", f"installation sur {disk} demandée", actor=p.username)
+    job = st.jobs.submit("install", f"Installation de NEXORA sur {disk}",
+                         lambda prog: st.helper.call("system.install", {"disk": disk, "size": size, "keep_data": keep},
+                                                     prog, timeout=7200))
     return job.to_dict()
 
 

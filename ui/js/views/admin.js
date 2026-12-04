@@ -83,10 +83,10 @@ export default async function admin({ app, params }) {
 
     async storage() {
       const [{ disks }, p] = await Promise.all([api.get("/api/system/disks"), api.get("/api/system/persistence")]);
-      const roleTag = { boot: ["Clé NEXORA", "ok"], external: ["USB externe", "info"], internal: ["Disque interne", "warn"] };
+      const roleTag = { boot: [p.installed ? "Disque système NEXORA" : "Clé NEXORA", "ok"], external: ["USB externe", "info"], internal: ["Disque interne", "warn"] };
       return [h("h1", {}, "Disques et persistance"),
         h("div", { class: "panel" }, h("h3", {}, "Persistance USB"),
-          p.active ? h("p", {}, `Active sur ${p.device} — ${fmtBytes(p.used)} utilisés / ${fmtBytes(p.size)} · état : ${p.state || "?"}`)
+          p.installed ? h("p", {}, "Non utilisée : NEXORA est installé sur disque.") : p.active ? h("p", {}, `Active sur ${p.device} — ${fmtBytes(p.used)} utilisés / ${fmtBytes(p.size)} · état : ${p.state || "?"}`)
             : p.device ? h("p", {}, `Partition ${p.device} présente mais non active : redémarrez NEXORA.`)
               : h("p", {}, p.can_create ? `Non configurée. ${fmtBytes(p.free_space)} libres sur la clé peuvent accueillir vos données.` : `Indisponible : ${p.reason || ""}`),
           p.can_create ? h("div", { class: "btn-row" }, btn("Créer la persistance", async () => {
@@ -94,6 +94,10 @@ export default async function admin({ app, params }) {
             const j = await job("Création de la persistance", api.post("/api/system/persistence/setup", { confirm: true }));
             if (j) infoDialog("Persistance prête", h("p", {}, "Redémarrez NEXORA pour l'activer."));
           }, { kind: "primary", ico: "usb" })) : null),
+        h("div", { class: "panel" }, h("h3", {}, "Installation sur disque dur"),
+          p.installed ? h("p", {}, "✓ NEXORA est installé sur disque.")
+            : h("p", {}, "Manque de place sur la clé ? NEXORA peut être installé sur un disque entier de l'ordinateur (le disque choisi est effacé)."),
+          p.installed ? null : h("div", { class: "btn-row" }, btn("Installer NEXORA sur un disque dur…", () => app.go("install"), { ico: "disk" }))),
         h("h2", {}, "Disques détectés"),
         h("div", { class: "list" }, ...disks.map(d => {
           const [label, kind] = roleTag[d.role];

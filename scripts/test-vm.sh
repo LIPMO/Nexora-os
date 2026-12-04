@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Automated virtual machine tests of a NEXORA ISO (QEMU; KVM when available, otherwise TCG emulation).
 #
-#   scripts/test-vm.sh out/nexora-os-X.Y.Z-amd64.iso [boot|persistence|all]
+#   scripts/test-vm.sh out/nexora-os-X.Y.Z-amd64.iso [boot|persistence|install|all]
 #
 # The ISO is written to a disk image attached as a *removable USB stick* (like the real key), next to an
 # "internal" virtio disk that must end up read-only. Results come from the in-image self-test
 # (kernel parameter nexora.selftest=...), printed on the serial console.
+# The "install" suite installs NEXORA on the internal disk from the Live session, then boots that disk alone,
+# in BIOS mode and in UEFI mode with Secure Boot enforced (OVMF with the Microsoft keys enrolled).
 # These are VM tests: they do not replace tests on physical hardware (GT 710, real Xbox controllers).
 set -euo pipefail
-ISO=${1:?usage: $0 ISO [boot|persistence|all]}
+ISO=${1:?usage: $0 ISO [boot|persistence|install|all]}
 SUITE=${2:-all}
 OUT=${OUT:-out/vm-test}
 TIMEOUT=${TIMEOUT:-2400}
@@ -35,6 +37,38 @@ new_internal() {  # a fake internal disk with a partition table, as found in a f
     printf 'label: gpt\n,512M,L\n,,L\n' | sfdisk -q "$OUT/internal.img" >/dev/null
 }
 
+new_windows_disk() {  # a 20 GiB internal disk laid out like a Windows PC (ESP + NTFS-type partition), sparse
+    rm -f "$OUT/internal.img"
+    truncate -s 20G "$OUT/internal.img"
+    printf 'label: gpt\n,100M,U\n,,EBD0A0A2-B9E5-4433-87C0-68B6B72699C7\n' | sfdisk -q "$OUT/internal.img" >/dev/null
+}
+
+OVMF_CODE=${OVMF_CODE:-/usr/share/OVMF/OVMF_CODE_4M.secboot.fd}
+OVMF_VARS=${OVMF_VARS:-/usr/share/OVMF/OVMF_VARS_4M.ms.fd}
+
+run_disk() {  # boot the installed internal disk alone; $1 = name, $2 = bios|uefi-sb
+    local name=$1 fw=$2 log="$OUT/$1.serial.log" machine="q35" fwargs=()
+    : > "$log"
+    if [ "$fw" = uefi-sb ]; then
+        cp "$OVMF_VARS" "$WORK/vars.fd"
+        machine="q35,smm=on"
+        # shellcheck disable=SC2054 # commas belong to the QEMU option values
+        fwargs=(-global driver=cfi.pflash01,property=secure,value=on
+                -drive if=pflash,format=raw,unit=0,file="$OVMF_CODE",readonly=on
+                -drive if=pflash,format=raw,unit=1,file="$WORK/vars.fd")
+    fi
+    echo "== VM « $name » : disque installé, firmware $fw"
+    # shellcheck disable=SC2086
+    qemu-system-x86_64 -machine "$machine" $ACCEL -m "$MEM" -smp 4 "${fwargs[@]}" \
+        -drive file="$OUT/internal.img",if=virtio,format=raw \
+        -nic user,model=virtio-net-pci \
+        -device virtio-vga -display none \
+        -monitor unix:"$WORK/monitor.sock",server,nowait \
+        -serial file:"$log" -no-reboot &
+    QEMU_PID=$!
+    wait_vm "$name" "$log"
+}
+
 run_vm() {  # $1 = name, $2 = extra kernel parameters
     local name=$1 params=$2 log="$OUT/$1.serial.log"
     : > "$log"
@@ -51,6 +85,11 @@ run_vm() {  # $1 = name, $2 = extra kernel parameters
         -monitor unix:"$WORK/monitor.sock",server,nowait \
         -serial file:"$log" -no-reboot &
     QEMU_PID=$!
+    wait_vm "$name" "$log"
+}
+
+wait_vm() {  # $1 = name, $2 = serial log; waits for the self-test result, takes a screenshot
+    local name=$1 log=$2
     local start=$SECONDS shot_done=0 result_at=0
     while kill -0 "$QEMU_PID" 2>/dev/null; do
         if grep -q "NEXORA-SELFTEST: RESULT=" "$log" && [ $shot_done = 0 ]; then
@@ -109,6 +148,19 @@ if [ "$SUITE" = persistence ] || [ "$SUITE" = all ]; then
     sfdisk -l "$OUT/usb-stick.img" | sed 's/^/   /'
     if run_vm persist-2-write "$PERSIST nexora.selftest=persist-write"; then RESULTS+=("persistance (écriture): PASS"); else RESULTS+=("persistance (écriture): FAIL"); fi
     if run_vm persist-3-check "$PERSIST nexora.selftest=persist-check"; then RESULTS+=("persistance (relecture après redémarrage): PASS"); else RESULTS+=("persistance (relecture): FAIL"); fi
+fi
+if [ "$SUITE" = install ] || [ "$SUITE" = all ]; then
+    new_stick; new_windows_disk
+    if run_vm install-1-live "nexora.selftest=install"; then RESULTS+=("installation sur disque: PASS"); else RESULTS+=("installation sur disque: FAIL"); fi
+    sfdisk -l "$OUT/internal.img" | sed 's/^/   /'
+    if run_disk install-2-bios bios; then RESULTS+=("disque installé, démarrage BIOS: PASS"); else RESULTS+=("disque installé, démarrage BIOS: FAIL"); fi
+    if [ -f "$OVMF_CODE" ] && [ -f "$OVMF_VARS" ]; then
+        if run_disk install-3-uefi-sb uefi-sb && grep -q "NEXORA-SELFTEST: secure_boot=enabled" "$OUT/install-3-uefi-sb.serial.log"; then
+            RESULTS+=("disque installé, démarrage UEFI + Secure Boot: PASS")
+        else RESULTS+=("disque installé, démarrage UEFI + Secure Boot: FAIL"); fi
+    else
+        RESULTS+=("disque installé, UEFI + Secure Boot: NON TESTÉ (OVMF absent)")
+    fi
 fi
 rm -f "$OUT/usb-stick.img" "$OUT/internal.img"
 printf '%s\n' "${RESULTS[@]}" | tee "$OUT/summary.txt"

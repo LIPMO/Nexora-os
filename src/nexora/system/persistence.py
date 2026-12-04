@@ -27,7 +27,11 @@ class PersistenceError(RuntimeError):
 def status(ctx: Context) -> dict:
     out = {"active": False, "label": LABEL, "device": None, "size": None, "used": None,
            "free": None, "state": None, "boot_disk": None, "boot_transport": None,
-           "can_create": False, "free_space": 0, "reason": None}
+           "can_create": False, "free_space": 0, "reason": None,
+           "installed": (ctx.paths.etc / "installed").exists()}
+    if out["installed"]:
+        out["reason"] = "NEXORA est installé sur disque : la persistance USB n'est pas nécessaire"
+        return out
     try:
         devs = disks.lsblk(ctx)
     except disks.DiskError as e:

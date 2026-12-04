@@ -126,6 +126,8 @@ Généré par `scripts/gen-api-doc.py` à partir du code. Toutes les routes sont
 | POST | `/api/disks/unmount` | `admin` |  |
 | GET | `/api/system/persistence` | `read` |  |
 | POST | `/api/system/persistence/setup` | session (console locale ou connexion) |  |
+| GET | `/api/system/install` | `read` |  |
+| POST | `/api/system/install` | session (console locale ou connexion) |  |
 | GET | `/api/system/services` | `read` |  |
 | POST | `/api/system/services/{unit}` | `services` |  |
 | POST | `/api/system/services/{unit}/restart` | `services` |  |

@@ -15,6 +15,7 @@ const VIEWS = {
   settings: () => import("./views/settings.js"),
   admin: () => import("./views/admin.js"),
   setup: () => import("./views/setup.js"),
+  install: () => import("./views/install.js"),
 };
 
 export const app = {
@@ -264,8 +265,10 @@ async function boot() {
   try {
     const s = await api.get("/api/settings");
     app.applyTheme(s.settings);
-    const setup = await api.get("/api/setup/status");
-    if (!setup.done) await app.go("setup"); else await app.go("home");
+    const [setup, inst] = await Promise.all([api.get("/api/setup/status"), api.get("/api/system/install").catch(() => ({}))]);
+    // Boot entry "Installer NEXORA OS sur un disque dur": open the installer directly.
+    if (inst.installer_mode && inst.live) await app.go("install");
+    else if (!setup.done) await app.go("setup"); else await app.go("home");
   } catch (e) {
     errorToast(e, "Démarrage");
     setTimeout(boot, 3000);

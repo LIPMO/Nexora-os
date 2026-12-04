@@ -26,7 +26,7 @@ export default async function setup({ app }) {
       h("img", { src: "/static/assets/wordmark.svg", style: { height: "6rem", margin: "1rem 0" } }),
       h("p", { class: "accent", style: { letterSpacing: ".3rem", fontWeight: 700, fontSize: "1.4rem" } }, "YOUR GAME. YOUR CONTROL."),
       h("p", {}, "Bienvenue ! Quelques étapes pour préparer votre console. Tout se fait à la manette : A pour valider, B pour revenir."),
-      h("p", { class: "muted small" }, "NEXORA fonctionne entièrement depuis la clé USB. Les disques internes de cet ordinateur ne sont jamais modifiés."),
+      h("p", { class: "muted small" }, "NEXORA fonctionne depuis la clé USB sans modifier les disques de cet ordinateur. Pour plus de place, il peut aussi être installé sur un disque, uniquement si vous le choisissez (menu de démarrage ou Administration → Disques)."),
       nav(true, "Commencer"),
     ],
     language: () => [h("h1", {}, "Langue"),
@@ -80,7 +80,8 @@ export default async function setup({ app }) {
       const p = await api.get("/api/system/persistence");
       const out = [h("h1", {}, "Sauvegarde sur la clé USB"),
         h("p", {}, "La persistance conserve vos réglages, jeux, sauvegardes et applications d'un démarrage à l'autre.")];
-      if (p.active) out.push(h("p", {}, `✓ Persistance active (${fmtBytes(p.free)} libres).`), nav());
+      if (p.installed) out.push(h("p", {}, "✓ NEXORA est installé sur disque : tout est conservé automatiquement, la persistance USB n'est pas nécessaire."), nav());
+      else if (p.active) out.push(h("p", {}, `✓ Persistance active (${fmtBytes(p.free)} libres).`), nav());
       else if (p.device) out.push(h("p", {}, "✓ Partition de persistance créée : elle sera active au prochain démarrage."), nav());
       else if (p.can_create) {
         const prog = progressBlock();

@@ -60,7 +60,8 @@ def storage(paths) -> list[dict]:
     # live-boot mounts each persistence partition under /run/live/persistence/<device>
     pers = paths.persistence_mount
     pers_mounts = sorted(str(d) for d in pers.iterdir() if d.is_dir()) if pers.is_dir() else []
-    candidates = [("Système (overlay)", "/"), *[("Persistance", m) for m in pers_mounts],
+    live = paths.live_medium.exists()
+    candidates = [("Système (overlay)" if live else "Système", "/"), *[("Persistance", m) for m in pers_mounts],
                   ("Support Live", str(paths.live_medium)), ("Données joueur", str(paths.player_home))]
     if psutil is None:
         return out
@@ -179,6 +180,7 @@ def live_boot_info(ctx: Context) -> dict:
     cmdline = _read(ctx.paths.root / "proc/cmdline") if str(ctx.paths.root) != "/" else _read("/proc/cmdline")
     return {
         "live": ctx.paths.live_medium.exists(),
+        "installed": (ctx.paths.etc / "installed").exists(),
         "persistence_requested": "persistence" in cmdline.split(),
         "toram": "toram" in cmdline.split(),
         "cmdline": cmdline,

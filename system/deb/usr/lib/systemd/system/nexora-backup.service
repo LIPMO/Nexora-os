@@ -2,7 +2,9 @@
 Description=NEXORA automatic backup
 After=nexora-helper.socket
 Requires=nexora-helper.socket
-ConditionPathExists=/run/live/persistence
+# Live session with persistence, or NEXORA installed on a disk (otherwise nothing survives a reboot).
+ConditionPathExists=|/run/live/persistence
+ConditionPathExists=|/etc/nexora/installed
 
 [Service]
 Type=oneshot

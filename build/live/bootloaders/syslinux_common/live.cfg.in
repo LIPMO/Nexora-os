@@ -23,6 +23,12 @@ label nexora-toram
 	initrd @INITRD@
 	append @APPEND_LIVE@ toram
 
+label nexora-install
+	menu label ^Installer NEXORA OS sur un disque dur (efface le disque choisi)
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@ persistence persistence-label=nexora-data persistence-media=removable-usb nexora.installer=1
+
 label nexora-fsck
 	menu label NEXORA OS - ^reparer la persistance
 	linux @LINUX@

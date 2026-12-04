@@ -3,7 +3,9 @@
 Enabled with the kernel parameter ``nexora.selftest=1``. Results are printed
 to the serial console (``/dev/ttyS0``) as ``NEXORA-SELFTEST`` lines so that an
 automated QEMU run can assert on them. ``nexora.selftest=persist-write`` /
-``persist-check`` exercise persistence across a reboot.
+``persist-check`` exercise persistence across a reboot. ``nexora.selftest=install``
+installs NEXORA on the first eligible internal disk; the installed system then boots
+with ``nexora.selftest=1``.
 """
 from __future__ import annotations
 
@@ -66,11 +68,34 @@ def internal_disks_readonly() -> bool:
     return all(d.get("protected") for d in internal)
 
 
+def secure_boot_state() -> str:
+    """bios, disabled or enabled (from the UEFI SecureBoot variable)."""
+    if not Path("/sys/firmware/efi").exists():
+        return "bios"
+    var = Path("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c")
+    try:
+        return "enabled" if var.read_bytes()[-1] == 1 else "disabled"
+    except (OSError, IndexError):
+        return "unknown"
+
+
 def main() -> int:
     cmdline = Path("/proc/cmdline").read_text()
     mode = next((a.split("=", 1)[1] for a in cmdline.split() if a.startswith("nexora.selftest=")), "1")
     results: dict[str, bool] = {}
-    results["live_medium"] = Path("/run/live/medium").is_dir()
+    emit(f"secure_boot={secure_boot_state()}")
+    installed = Path("/etc/nexora/installed").exists()
+    if installed:
+        root = next((l.split() for l in Path("/proc/mounts").read_text().splitlines() if l.split()[1:2] == ["/"]), [])
+        emit(f"installed_root={' '.join(root[:3])}")
+        results["installed_root"] = len(root) > 2 and root[0].startswith("/dev/") and root[2] == "ext4"
+        try:
+            if json.loads(Path("/etc/nexora/installed").read_text()).get("data_copied"):
+                results["installed_data_copied"] = MARKER.exists()   # written by the Live session before install
+        except (OSError, ValueError):
+            results["installed_data_copied"] = False
+    else:
+        results["live_medium"] = Path("/run/live/medium").is_dir()
     results["helper_socket"] = wait_for(lambda: Path("/run/nexora/helper.sock").exists(), 60)
     results["api_console"] = wait_for(lambda: http_ok("http://127.0.0.1:8080/api/health"), 120)
     results["api_admin_tls"] = wait_for(lambda: http_ok("https://127.0.0.1:8443/api/health", insecure=True), 120)
@@ -97,6 +122,21 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             emit(f"persistence_error={e}")
             results["persistence_created"] = False
+    elif mode == "install":
+        try:
+            from .context import Context
+            from .helper.client import SocketHelperClient
+            from .system import installer
+            target = next(d for d in installer.candidates(Context()) if d["eligible"] and d["role"] == "internal")
+            emit(f"install_disk={target['path']} size={target['size']}")
+            MARKER.parent.mkdir(parents=True, exist_ok=True)
+            MARKER.write_text(json.dumps({"written": time.time(), "by": "live-before-install"}))
+            res = SocketHelperClient("/run/nexora/helper.sock").call(
+                "system.install", {"disk": target["path"], "size": target["size"], "keep_data": True}, timeout=7200)
+            results["installed"] = bool(res.get("root"))
+        except Exception as e:  # noqa: BLE001
+            emit(f"install_error={e}")
+            results["installed"] = False
     elif mode == "persist-write":
         MARKER.parent.mkdir(parents=True, exist_ok=True)
         MARKER.write_text(json.dumps({"written": time.time(), "host": socket.gethostname()}))

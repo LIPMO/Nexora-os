@@ -269,3 +269,26 @@ def test_wallpapers_upload_and_traversal(console, admin_client):
     # remote unauthenticated client cannot upload
     admin_client.cookies.clear()
     assert admin_client.post("/api/wallpapers", files={"file": ("y.png", png, "image/png")}).status_code == 401
+
+
+def test_install_endpoint_console_only_with_typed_confirmation(console, admin_client):
+    st = console.get("/api/system/install").json()
+    assert st["live"] is False and st["confirm_word"] == "EFFACER"      # no squashfs in the test root
+    body = {"disk": "/dev/nvme0n1", "size": 512 * 1024**3, "confirm": True, "confirm_text": "EFFACER"}
+    # never from the network dashboard, even as an authenticated admin
+    setup_admin(console)
+    token = admin_client.post("/api/auth/login", json={"username": "admin", "password": "Sup3r-Secret"})
+    assert token.status_code == 200
+    assert admin_client.post("/api/system/install", json=body).status_code == 403
+    # console after setup: administration must be unlocked
+    console.post("/api/setup/complete")
+    assert console.post("/api/system/install", json=body).status_code == 403
+
+
+def test_install_endpoint_during_first_boot(console):
+    body = {"disk": "/dev/nvme0n1", "size": 512 * 1024**3, "confirm": True}
+    assert console.post("/api/system/install", json=body).status_code == 428                     # word missing
+    assert console.post("/api/system/install", json={**body, "confirm_text": "oui"}).status_code == 428
+    assert console.post("/api/system/install", json={**body, "confirm_text": "effacer", "size": "1"}).status_code == 400
+    r = console.post("/api/system/install", json={**body, "confirm_text": "effacer"})
+    assert r.status_code == 200 and r.json()["kind"] == "install"

@@ -34,6 +34,14 @@ ntfs-3g
 live-boot
 live-boot-initramfs-tools
 
+# --- optional hard-disk installer (copies the system image, boots UEFI with Secure Boot and BIOS) ---
+squashfs-tools
+efibootmgr
+grub-pc-bin
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+
 # --- firmware and microcode (GT 710 runs on nouveau + Mesa) ---
 firmware-linux-free
 firmware-misc-nonfree

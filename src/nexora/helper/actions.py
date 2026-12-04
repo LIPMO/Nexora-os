@@ -15,7 +15,7 @@ from ..context import Context
 from ..network import nm
 from ..store import operations as store_ops
 from ..store.catalog import Catalog
-from ..system import disks, persistence, remote, services
+from ..system import disks, installer, persistence, remote, services
 from ..update import manager as update
 
 Progress = Callable[[int, str], None]
@@ -187,6 +187,20 @@ def _umount(ctx, p, progress):
 @action("persistence.setup", heavy=True)
 def _persist(ctx, p, progress):
     return persistence.setup(ctx, progress)
+
+
+@action("system.install", heavy=True)
+def _install(ctx, p, progress):
+    size = p.get("size")
+    if not isinstance(size, int) or isinstance(size, bool):
+        raise ActionError("taille du disque invalide")
+    # The automated VM test boots the installed system with its self-test enabled; the API cannot ask for it.
+    extra = installer.SELFTEST_ARGS if "nexora.selftest=install" in installer._cmdline(ctx).split() else ""
+    try:
+        return installer.install(ctx, _str(p, "disk", max_len=64), size, _bool(p, "keep_data", False),
+                                 progress, extra_cmdline=extra)
+    except installer.InstallError as e:
+        raise ActionError(str(e)) from e
 
 
 @action("account.sync_password")

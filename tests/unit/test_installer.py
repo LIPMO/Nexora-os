@@ -1,0 +1,149 @@
+import json
+
+import pytest
+
+from nexora.runner import Result
+from nexora.system import disks, installer, persistence
+
+
+@pytest.fixture
+def live(ctx):
+    sq = ctx.paths.live_medium / "live/filesystem.squashfs"
+    sq.parent.mkdir(parents=True, exist_ok=True)
+    sq.write_bytes(b"hsqs")
+    return ctx
+
+
+@pytest.fixture
+def target(tmp_path, monkeypatch, runner):
+    t = tmp_path / "target"
+    t.mkdir()
+    (t / "usr/share/grub/default").mkdir(parents=True)
+    (t / "usr/share/grub/default/grub").write_text('GRUB_DEFAULT=0\nGRUB_CMDLINE_LINUX=""\n')
+    monkeypatch.setattr(installer.tempfile, "mkdtemp", lambda prefix: str(t))
+    runner.on(["blkid", "-s", "UUID", "-o", "value", "/dev/nvme0n1p3"], "1111-root\n")
+    runner.on(["blkid", "-s", "UUID", "-o", "value", "/dev/nvme0n1p2"], "AB12-CD34\n")
+    runner.on(["chroot", str(t), "dpkg-query"], "systemd\nlive-boot\nlive-boot-initramfs-tools\nretroarch\n")
+    runner.on(["unsquashfs"], "0\n25\n50\n100\n")
+    return t
+
+
+def disk(ctx, path):
+    return next(d for d in installer.candidates(ctx) if d["path"] == path)
+
+
+def test_candidates_never_offer_the_boot_key(live):
+    paths = [d["path"] for d in installer.candidates(live)]
+    assert "/dev/sda" not in paths and "/dev/nvme0n1" in paths and "/dev/sdb" in paths
+
+
+def test_candidates_warn_about_windows_and_refuse_small_or_mounted_disks(live, runner):
+    nvme = disk(live, "/dev/nvme0n1")
+    assert nvme["eligible"] and any("Windows" in w for w in nvme["warnings"])
+    lsblk = json.loads(runner._match(["lsblk"], None).stdout)
+    lsblk["blockdevices"][1]["size"] = 8 * 1024**3                       # too small
+    lsblk["blockdevices"][2]["children"][0]["mountpoints"] = ["/media/nexora/BACKUP"]   # mounted
+    runner.on(["lsblk"], json.dumps(lsblk))
+    assert not disk(live, "/dev/nvme0n1")["eligible"]
+    sdb = disk(live, "/dev/sdb")
+    assert not sdb["eligible"] and "montées" in sdb["reasons"][0]
+
+
+def test_install_refuses_outside_live_session(ctx):
+    with pytest.raises(installer.InstallError, match="Live"):
+        installer.install(ctx, "/dev/nvme0n1", 512 * 1024**3)
+
+
+@pytest.mark.parametrize("dev,size,msg", [
+    ("/dev/sda", 32 * 1024**3, "non autorisé"),          # the NEXORA key
+    ("/dev/nvme0n1", 500 * 1024**3, "changé"),           # size differs from the selection
+    ("/dev/../etc/passwd", 1, "invalide"),
+    ("/dev/sdz", 1, "introuvable"),
+])
+def test_install_refusals_touch_nothing(live, runner, dev, size, msg):
+    with pytest.raises(installer.InstallError, match=msg):
+        installer.install(live, dev, size)
+    assert not any(c[0] in ("wipefs", "sfdisk", "mkfs.ext4", "mkfs.vfat") for c in runner.calls)
+
+
+def test_install_whole_disk(live, runner, target):
+    steps = []
+    res = installer.install(live, "/dev/nvme0n1", 512 * 1024**3, keep_data=False,
+                            progress=lambda p, m: steps.append((p, m)))
+    assert res["root"] == "/dev/nvme0n1p3" and res["efi"] == "/dev/nvme0n1p2"
+    names = [c[0] for c in runner.calls]
+    # order: wipe, partition, format, copy, bootloader
+    assert names.index("wipefs") < names.index("sfdisk") < names.index("mkfs.ext4") < names.index("unsquashfs")
+    sf = next(i for i, c in enumerate(runner.calls) if c[0] == "sfdisk" and "--wipe" in c)
+    assert runner.calls[sf][-1] == "/dev/nvme0n1" and "label: gpt" in runner.inputs[sf]
+    assert runner.called("mkfs.ext4", "-F", "-q", "-L", "nexora-root", "/dev/nvme0n1p3")
+    # live-boot removed, Secure Boot capable EFI (named + removable path) and BIOS GRUB
+    assert runner.called("chroot", str(target), "dpkg", "--purge", "live-boot", "live-boot-initramfs-tools")
+    grub = [c[2:] for c in runner.calls if c[:2] == ["chroot", str(target)] and c[2] == "grub-install"]
+    assert any("--uefi-secure-boot" in g and "--bootloader-id=debian" in g for g in grub)
+    assert any("--removable" in g for g in grub)
+    assert ["grub-install", "--target=i386-pc", "/dev/nvme0n1"] in grub
+    # nothing ever written to the boot key or the other USB disk
+    for c in runner.calls:
+        if c[0] in ("wipefs", "sfdisk", "mkfs.ext4", "mkfs.vfat", "grub-install"):
+            assert not any(a.startswith(("/dev/sda", "/dev/sdb")) for a in c)
+    fstab = (target / "etc/fstab").read_text()
+    assert "UUID=1111-root / ext4" in fstab and "UUID=AB12-CD34 /boot/efi vfat" in fstab
+    assert json.loads((target / "etc/nexora/installed").read_text())["root_uuid"] == "1111-root"
+    assert 'GRUB_DISTRIBUTOR="NEXORA OS"' in (target / "etc/default/grub.d/nexora.cfg").read_text()
+    assert "nomodeset" in (target / "etc/grub.d/41_nexora_safe_graphics").read_text()
+    assert (target / "etc/default/grub").exists()
+    assert steps[-1][0] == 100 and any(m == "Copie du système" and 10 < p <= 75 for p, m in steps)
+    # cleanup: unmounted, lock removed, disk protected again for the rest of the live session
+    assert runner.called("umount", "-R", str(target))
+    assert not (live.paths.run / "install-target").exists()
+    assert runner.calls[-1][:2] == ["blockdev", "--setro"] or runner.called("blockdev", "--setro", "/dev/nvme0n1")
+
+
+def test_install_keep_data_copies_user_data(live, runner, target):
+    (live.paths.root / "home/player/Games/roms").mkdir(parents=True)
+    (live.paths.root / "var/lib/nexora").mkdir(parents=True)
+    installer.install(live, "/dev/nvme0n1", 512 * 1024**3, keep_data=True)
+    copies = [c for c in runner.calls if c[:2] == ["cp", "-a"]]
+    assert any(c[2].endswith("home/player/.") for c in copies) and any(c[2].endswith("var/lib/nexora/.") for c in copies)
+    assert json.loads((target / "etc/nexora/installed").read_text())["data_copied"] is True
+
+
+def test_install_failure_cleans_up(live, runner, target):
+    runner.on(["mkfs.ext4"], Result(1, "", "I/O error"))
+    with pytest.raises(installer.InstallError):
+        installer.install(live, "/dev/nvme0n1", 512 * 1024**3)
+    assert runner.called("umount", "-R", str(target)) and not (live.paths.run / "install-target").exists()
+
+
+def test_guard_skips_disk_being_installed(ctx, runner):
+    (ctx.paths.run).mkdir(parents=True, exist_ok=True)
+    (ctx.paths.run / "install-target").write_text("/dev/nvme0n1")
+    report = disks.guard(ctx)
+    assert report["skipped_install"] == "/dev/nvme0n1" and not report["protected"]
+
+
+def test_installed_system_root_disk_is_the_boot_disk(ctx, runner):
+    ctx.paths.etc.mkdir(parents=True, exist_ok=True)
+    (ctx.paths.etc / "installed").write_text("{}")
+    runner.on(["findmnt", "-n", "-o", "SOURCE", str(ctx.paths.live_medium)], Result(1, "", ""))
+    runner.on(["findmnt", "-n", "-o", "SOURCE", "/"], "/dev/nvme0n1p3\n")
+    lsblk = json.loads(runner._match(["lsblk"], None).stdout)
+    lsblk["blockdevices"][0]["children"][0]["mountpoints"] = [None]      # no live medium
+    lsblk["blockdevices"][1]["children"].append({"name": "nvme0n1p3", "kname": "nvme0n1p3", "path": "/dev/nvme0n1p3",
+        "type": "part", "size": 400 * 1024**3, "rm": False, "ro": False, "tran": None, "model": None,
+        "label": "nexora-root", "fstype": "ext4", "mountpoints": ["/"], "pkname": "nvme0n1", "hotplug": False, "uuid": None})
+    runner.on(["lsblk"], json.dumps(lsblk))
+    roles = {d["path"]: d["role"] for d in disks.classify(ctx)}
+    assert roles["/dev/nvme0n1"] == "boot"
+    assert "/dev/nvme0n1" not in [c[2] for c in runner.calls if c[:2] == ["blockdev", "--setro"]]
+    st = persistence.status(ctx)
+    assert st["installed"] and not st["can_create"]
+
+
+def test_status(live):
+    st = installer.status(live)
+    assert st["live"] and not st["installed"] and not st["installer_mode"] and st["confirm_word"] == "EFFACER"
+    (live.paths.root / "proc").mkdir()
+    (live.paths.root / "proc/cmdline").write_text("boot=live nexora.installer=1 quiet\n")
+    assert installer.status(live)["installer_mode"]
