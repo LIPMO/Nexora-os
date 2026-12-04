@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+/out/
+/build/work/
+/build/cache/
+*.iso
+*.img
+*.qcow2
+*.deb
+test-results/
+playwright-report/

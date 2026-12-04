@@ -1,0 +1,48 @@
+{
+ "category": "personalization",
+ "name": "Personnalisation",
+ "apps": [
+  {
+   "id": "wallpapers-debian",
+   "name": "Fonds d'écran Debian",
+   "summary": "Collection de fonds d'écran libres des versions Debian.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "desktop-base"
+    ]
+   },
+   "license": "GPL / CC-BY-SA",
+   "homepage": "https://wiki.debian.org/DebianArt",
+   "size_mb": 40,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "personalization",
+   "description": "Collection de fonds d'écran libres des versions Debian.",
+   "requires": []
+  },
+  {
+   "id": "fonts-noto",
+   "name": "Polices Noto",
+   "summary": "Polices Google Noto pour l'affichage de toutes les langues.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "fonts-noto-core"
+    ]
+   },
+   "license": "OFL-1.1",
+   "homepage": "https://fonts.google.com/noto",
+   "size_mb": 60,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "personalization",
+   "description": "Polices Google Noto pour l'affichage de toutes les langues.",
+   "requires": []
+  }
+ ]
+}

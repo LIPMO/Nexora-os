@@ -1,0 +1,215 @@
+"""System status, settings, services, logs, power, disks, persistence."""
+from __future__ import annotations
+
+import threading
+import time
+
+from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi.responses import StreamingResponse
+
+from ...config import ACCENTS, HOME_TILES, SettingsError
+from ...security.auth import Principal
+from ...system import disks, metrics, persistence, services
+from ..deps import principal, require, require_confirm, state
+from ..state import AppState
+
+router = APIRouter(prefix="/api")
+
+PERSONAL_KEYS = {"language", "theme", "home", "controller", "moonlight"}
+SYSTEM_SIDE_EFFECTS = {"hostname": "system.hostname", "timezone": "system.timezone"}
+
+_cache: dict = {}
+_cache_lock = threading.Lock()
+
+
+def cached(key: str, ttl: float, fn):
+    with _cache_lock:
+        hit = _cache.get(key)
+        if hit and time.monotonic() - hit[0] < ttl:
+            return hit[1]
+    val = fn()
+    with _cache_lock:
+        _cache[key] = (time.monotonic(), val)
+    return val
+
+
+@router.get("/health")
+def health(st: AppState = Depends(state)):
+    return {"ok": True, "mode": st.mode}
+
+
+@router.get("/system/overview")
+def overview(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    data = metrics.overview(st.ctx)
+    try:
+        data["session"] = st.session.call("status", timeout=2)
+    except RuntimeError:
+        data["session"] = None
+    data["jobs"] = st.jobs.active()
+    return data
+
+
+@router.get("/system/hardware")
+def hardware(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return cached("hardware", 300, lambda: {"gpus": metrics.gpus(st.ctx), "cpu": metrics.cpu(),
+                                              "memory": metrics.memory()})
+
+
+@router.get("/system/disks")
+def get_disks(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    try:
+        return {"disks": disks.classify(st.ctx)}
+    except disks.DiskError as e:
+        raise HTTPException(503, str(e)) from e
+
+
+@router.post("/system/diskguard")
+def diskguard(p: Principal = Depends(require("admin")), st: AppState = Depends(state)):
+    return st.helper.call("system.diskguard")
+
+
+@router.post("/disks/mount")
+def mount(body: dict = Body(...), p: Principal = Depends(require("admin")), st: AppState = Depends(state)):
+    return st.helper.call("disk.mount", {"device": body.get("device"), "writable": bool(body.get("writable"))})
+
+
+@router.post("/disks/unmount")
+def unmount(body: dict = Body(...), p: Principal = Depends(require("admin")), st: AppState = Depends(state)):
+    return st.helper.call("disk.unmount", {"target": body.get("target")})
+
+
+@router.get("/system/persistence")
+def get_persistence(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return persistence.status(st.ctx)
+
+
+@router.post("/system/persistence/setup")
+def setup_persistence(body: dict = Body(...), p: Principal = Depends(principal), st: AppState = Depends(state)):
+    # Allowed during first boot from the console, otherwise admin only.
+    in_setup = not st.settings.section("setup")["done"] and st.mode == "console"
+    if not (in_setup or p.can("admin")):
+        raise HTTPException(403, "permission insuffisante")
+    require_confirm(body)
+    job = st.jobs.submit("persistence", "Création de la persistance USB",
+                         lambda prog: st.helper.call("persistence.setup", {}, prog))
+    return job.to_dict()
+
+
+@router.get("/system/services")
+def list_services(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return {"services": services.list_all(st.ctx)}
+
+
+@router.post("/system/services/{unit}")
+def toggle_service(unit: str, body: dict = Body(...), p: Principal = Depends(require("services")), st: AppState = Depends(state)):
+    enabled = body.get("enabled")
+    if not isinstance(enabled, bool):
+        raise HTTPException(400, "paramètre 'enabled' requis")
+    res = st.helper.call("service.set", {"unit": unit, "enabled": enabled})
+    st.db.log_event("services", f"{unit} {'activé' if enabled else 'désactivé'}", actor=p.username)
+    return res
+
+
+@router.post("/system/services/{unit}/restart")
+def restart_service(unit: str, p: Principal = Depends(require("services")), st: AppState = Depends(state)):
+    return st.helper.call("service.restart", {"unit": unit})
+
+
+@router.get("/system/logs")
+def logs(unit: str | None = None, lines: int = 200, priority: str | None = None,
+         p: Principal = Depends(require("logs")), st: AppState = Depends(state)):
+    try:
+        return {"entries": services.journal(st.ctx, unit, lines, priority), "units": services.LOG_UNITS}
+    except services.ServiceError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.get("/system/events")
+def events(limit: int = 100, category: str | None = None, p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return {"events": st.db.events(limit, category)}
+
+
+@router.post("/system/power")
+def power(body: dict = Body(...), p: Principal = Depends(require("power")), st: AppState = Depends(state)):
+    require_confirm(body)
+    action = body.get("action")
+    if action not in ("reboot", "poweroff"):
+        raise HTTPException(400, "action invalide")
+    st.db.log_event("power", f"{action} demandé", actor=p.username)
+
+    def later():
+        time.sleep(1.5)
+        try:
+            st.helper.call("power", {"action": action})
+        except Exception as e:  # noqa: BLE001
+            st.notifications.push("error", "Alimentation", str(e))
+
+    threading.Thread(target=later, daemon=True).start()
+    return {"ok": True, "action": action}
+
+
+# --- settings ----------------------------------------------------------------------
+@router.get("/settings")
+def get_settings(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return {"settings": st.settings.get(), "accents": ACCENTS, "tiles": HOME_TILES}
+
+
+@router.patch("/settings")
+def patch_settings(patch: dict = Body(...), p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    keys = set(patch)
+    if "setup" in keys:
+        raise HTTPException(400, "utilisez l'assistant de configuration")
+    if not p.can("admin") and not keys <= PERSONAL_KEYS:
+        raise HTTPException(403, "ces réglages nécessitent l'administration")
+    if not p.can("settings.personal"):
+        raise HTTPException(403, "lecture seule")
+    try:
+        new = st.settings.update(patch)
+    except SettingsError as e:
+        raise HTTPException(400, str(e)) from e
+    for key, action in SYSTEM_SIDE_EFFECTS.items():
+        if key in patch:
+            st.helper.call(action, {key: patch[key]})
+    if "performance" in patch:
+        st.helper.call("system.performance", {"profile": new["performance"]["profile"]})
+    if "remote" in patch:
+        pass  # remote access is changed through /api/remote endpoints
+    st.db.log_event("settings", f"réglages modifiés: {', '.join(sorted(keys))}", actor=p.username)
+    return {"settings": new}
+
+
+# --- notifications -----------------------------------------------------------------
+@router.get("/notifications")
+def notifications(since: int = 0, p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return {"items": st.notifications.since(since)}
+
+
+@router.get("/notifications/stream")
+def notifications_stream(since: int = 0, p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    import json
+
+    def gen():
+        last = since
+        deadline = time.monotonic() + 300
+        while time.monotonic() < deadline:
+            items = st.notifications.wait(last, 15)
+            for it in items:
+                last = it["id"]
+                yield f"id: {it['id']}\ndata: {json.dumps(it, ensure_ascii=False)}\n\n"
+            if not items:
+                yield ": keep-alive\n\n"
+
+    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/jobs")
+def jobs(kind: str | None = None, p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return {"jobs": st.jobs.list(kind)}
+
+
+@router.get("/jobs/{job_id}")
+def job(job_id: int, p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    j = st.jobs.get(job_id)
+    if j is None:
+        raise HTTPException(404, "tâche introuvable")
+    return j.to_dict()

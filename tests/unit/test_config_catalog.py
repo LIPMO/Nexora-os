@@ -1,0 +1,62 @@
+import json
+
+import pytest
+
+from nexora.config import DEFAULTS, Settings, SettingsError
+from nexora.store.catalog import Catalog, CatalogError, validate_app
+from tests.conftest import REPO
+
+
+def test_settings_defaults_and_atomic_update(tmp_path):
+    f = tmp_path / "etc/settings.json"
+    s = Settings(f)
+    assert s.get()["language"] == DEFAULTS["language"]
+    s.update({"theme": {"accent": "cyan"}})
+    assert json.loads(f.read_text())["theme"]["accent"] == "cyan"
+    assert Settings(f).get()["theme"]["wallpaper"] == "default"  # deep merge kept other keys
+    assert not list(f.parent.glob(".settings.json.*"))  # no temp file left behind
+
+
+@pytest.mark.parametrize("patch", [{"language": "xx"}, {"hostname": "Bad Host"}, {"theme": {"accent": "pink"}},
+                                   {"theme": {"wallpaper": "../../etc/passwd"}}, {"home": {"tiles": ["nope"]}},
+                                   {"server": {"admin_port": 80}}, {"unknown": 1}, {"backup": {"keep": 0}}])
+def test_settings_validation(tmp_path, patch):
+    with pytest.raises(SettingsError):
+        Settings(tmp_path / "s.json").update(patch)
+
+
+def test_corrupted_settings_fall_back(tmp_path):
+    f = tmp_path / "s.json"
+    f.write_text("{not json")
+    assert Settings(f).get()["hostname"] == "nexora"
+    assert (tmp_path / "s.corrupt").exists()
+
+
+def test_shipped_catalog_is_valid():
+    cat = Catalog(REPO / "store/catalog")
+    assert len(cat.apps) >= 40
+    assert set(cat.categories) == {"gaming", "emulators", "network", "administration", "utilities", "system", "personalization"}
+    assert cat.resolve("moonlight") == ["flathub", "moonlight"]
+    assert cat.resolve("core-snes9x") == ["retroarch", "core-snes9x"]
+    assert "core-mgba" in cat.dependents("retroarch")
+    assert [a["id"] for a in cat.search("moon")] == ["moonlight"]
+
+
+@pytest.mark.parametrize("bad", [
+    {"id": "x y", "name": "n", "category": "gaming", "summary": "s", "source": {"type": "apt", "packages": ["a1"]}},
+    {"id": "ok", "name": "n", "category": "gaming", "summary": "s", "source": {"type": "apt", "packages": ["rm -rf"]}},
+    {"id": "ok", "name": "n", "category": "gaming", "summary": "s", "source": {"type": "flatpak", "remote": "evil", "ref": "a.b.c"}},
+    {"id": "ok", "name": "n", "category": "gaming", "summary": "s", "source": {"type": "script", "url": "http://x"}},
+    {"id": "ok", "name": "n", "category": "nope", "summary": "s", "source": {"type": "apt", "packages": ["aa"]}},
+])
+def test_catalog_rejects_unsafe_entries(bad):
+    with pytest.raises(CatalogError):
+        validate_app(bad)
+
+
+def test_catalog_detects_cycles(tmp_path):
+    apps = [{"id": "aa", "name": "A", "category": "system", "summary": "s", "source": {"type": "apt", "packages": ["aa"]}, "requires": ["bb"]},
+            {"id": "bb", "name": "B", "category": "system", "summary": "s", "source": {"type": "apt", "packages": ["bb"]}, "requires": ["aa"]}]
+    (tmp_path / "system.json").write_text(json.dumps({"category": "system", "name": "Système", "apps": apps}))
+    with pytest.raises(CatalogError):
+        Catalog(tmp_path)

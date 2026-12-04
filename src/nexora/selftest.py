@@ -1,0 +1,92 @@
+"""Boot self-test, used by the VM test harness.
+
+Enabled with the kernel parameter ``nexora.selftest=1``. Results are printed
+to the serial console (``/dev/ttyS0``) as ``NEXORA-SELFTEST`` lines so that an
+automated QEMU run can assert on them. ``nexora.selftest=persist-write`` /
+``persist-check`` exercise persistence across a reboot.
+"""
+from __future__ import annotations
+
+import json
+import socket
+import ssl
+import subprocess
+import time
+import urllib.request
+from pathlib import Path
+
+MARKER = Path("/var/lib/nexora/selftest-marker")
+
+
+def emit(line: str) -> None:
+    msg = f"NEXORA-SELFTEST: {line}"
+    print(msg, flush=True)
+    for dev in ("/dev/ttyS0", "/dev/console"):
+        try:
+            with open(dev, "w") as f:
+                f.write(msg + "\n")
+            break
+        except OSError:
+            continue
+
+
+def unit_active(unit: str) -> bool:
+    return subprocess.run(["systemctl", "is-active", "--quiet", unit]).returncode == 0
+
+
+def http_ok(url: str, insecure: bool = False) -> bool:
+    try:
+        ctxt = ssl._create_unverified_context() if insecure else None  # noqa: S323 - local self-signed cert
+        with urllib.request.urlopen(url, timeout=5, context=ctxt) as r:  # noqa: S310 - fixed local URLs
+            return r.status == 200
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def wait_for(fn, timeout: float) -> bool:
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if fn():
+            return True
+        time.sleep(2)
+    return False
+
+
+def main() -> int:
+    cmdline = Path("/proc/cmdline").read_text()
+    mode = next((a.split("=", 1)[1] for a in cmdline.split() if a.startswith("nexora.selftest=")), "1")
+    results: dict[str, bool] = {}
+    results["live_medium"] = Path("/run/live/medium").is_dir()
+    results["helper_socket"] = wait_for(lambda: Path("/run/nexora/helper.sock").exists(), 60)
+    results["api_console"] = wait_for(lambda: http_ok("http://127.0.0.1:8080/api/health"), 120)
+    results["api_admin_tls"] = wait_for(lambda: http_ok("https://127.0.0.1:8443/api/health", insecure=True), 120)
+    results["ui_served"] = http_ok("http://127.0.0.1:8080/")
+    results["firewall"] = unit_active("nftables.service")
+    results["network_manager"] = unit_active("NetworkManager.service")
+    results["diskguard"] = unit_active("nexora-diskguard.service") or \
+        subprocess.run(["systemctl", "show", "-p", "Result", "--value", "nexora-diskguard.service"],
+                       capture_output=True, text=True).stdout.strip() == "success"
+    results["ssh_disabled_by_default"] = not unit_active("ssh.service")
+    results["display"] = wait_for(lambda: Path("/tmp/.X11-unix/X0").exists(), 180)
+    results["ui_kiosk"] = wait_for(lambda: subprocess.run(["pgrep", "-f", "nexora-ui"], capture_output=True).returncode == 0, 240)
+    results["session_agent"] = wait_for(lambda: Path("/run/nexora-session/session.sock").exists(), 120)
+    persistence_mounted = any("/run/live/persistence" in l for l in Path("/proc/mounts").read_text().splitlines())
+    results["persistence_mounted"] = persistence_mounted
+    if mode == "persist-write":
+        MARKER.parent.mkdir(parents=True, exist_ok=True)
+        MARKER.write_text(json.dumps({"written": time.time(), "host": socket.gethostname()}))
+        subprocess.run(["sync"])
+        results["persist_marker_written"] = MARKER.exists()
+    elif mode == "persist-check":
+        results["persist_marker_found"] = MARKER.exists()
+    for k, v in results.items():
+        emit(f"{k}={'OK' if v else 'FAIL'}")
+    # persistence_mounted is informational unless a persistence test is running.
+    required = {k: v for k, v in results.items() if k != "persistence_mounted" or mode.startswith("persist")}
+    ok = all(required.values())
+    emit("RESULT=" + ("PASS" if ok else "FAIL"))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

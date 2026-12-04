@@ -1,0 +1,131 @@
+{
+ "category": "utilities",
+ "name": "Utilitaires",
+ "apps": [
+  {
+   "id": "vlc",
+   "name": "VLC",
+   "summary": "Lecteur multimédia universel.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "vlc"
+    ]
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://www.videolan.org",
+   "size_mb": 90,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "launch": {
+    "type": "command",
+    "command": [
+     "vlc",
+     "--fullscreen"
+    ]
+   },
+   "category": "utilities",
+   "description": "Lecteur multimédia universel.",
+   "requires": []
+  },
+  {
+   "id": "kodi",
+   "name": "Kodi",
+   "summary": "Centre multimédia à la manette (films, musique, photos).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "kodi"
+    ]
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://kodi.tv",
+   "size_mb": 250,
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl2"
+   },
+   "launch": {
+    "type": "command",
+    "command": [
+     "kodi",
+     "--standalone"
+    ]
+   },
+   "category": "utilities",
+   "description": "Centre multimédia à la manette (films, musique, photos).",
+   "requires": []
+  },
+  {
+   "id": "firefox",
+   "name": "Firefox ESR",
+   "summary": "Navigateur web Mozilla (version longue durée).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "firefox-esr"
+    ]
+   },
+   "license": "MPL-2.0",
+   "homepage": "https://www.mozilla.org/firefox/",
+   "size_mb": 250,
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "launch": {
+    "type": "command",
+    "command": [
+     "firefox-esr"
+    ]
+   },
+   "category": "utilities",
+   "description": "Navigateur web Mozilla (version longue durée).",
+   "requires": []
+  },
+  {
+   "id": "mesa-utils",
+   "name": "Outils Mesa (glxinfo)",
+   "summary": "Diagnostic OpenGL du pilote graphique.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "mesa-utils"
+    ]
+   },
+   "license": "MIT",
+   "homepage": "https://mesa3d.org",
+   "size_mb": 2,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Diagnostic OpenGL du pilote graphique.",
+   "requires": []
+  },
+  {
+   "id": "vulkan-tools",
+   "name": "Outils Vulkan (vulkaninfo)",
+   "summary": "Diagnostic Vulkan du pilote graphique.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "vulkan-tools"
+    ]
+   },
+   "license": "Apache-2.0",
+   "homepage": "https://www.vulkan.org",
+   "size_mb": 2,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Diagnostic Vulkan du pilote graphique.",
+   "requires": []
+  }
+ ]
+}

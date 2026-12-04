@@ -1,0 +1,387 @@
+{
+ "category": "emulators",
+ "name": "Émulateurs",
+ "apps": [
+  {
+   "id": "retroarch",
+   "name": "RetroArch",
+   "summary": "Interface d'émulation libretro (incluse dans NEXORA).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "retroarch",
+     "retroarch-assets",
+     "libretro-core-info"
+    ]
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://www.retroarch.com",
+   "size_mb": 90,
+   "protected": true,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl2"
+   },
+   "launch": {
+    "type": "command",
+    "command": [
+     "retroarch"
+    ]
+   },
+   "category": "emulators",
+   "description": "Interface d'émulation libretro (incluse dans NEXORA).",
+   "requires": []
+  },
+  {
+   "id": "core-nestopia",
+   "name": "Cœur Nestopia (NES)",
+   "summary": "Émulation NES / Famicom très précise.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "libretro-nestopia"
+    ]
+   },
+   "requires": [
+    "retroarch"
+   ],
+   "license": "GPL-2.0",
+   "homepage": "https://docs.libretro.com/library/nestopia_ue/",
+   "size_mb": 3,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulation NES / Famicom très précise."
+  },
+  {
+   "id": "core-snes9x",
+   "name": "Cœur Snes9x (SNES)",
+   "summary": "Émulation Super Nintendo rapide et compatible.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "libretro-snes9x"
+    ]
+   },
+   "requires": [
+    "retroarch"
+   ],
+   "license": "Non commerciale (Snes9x)",
+   "homepage": "https://docs.libretro.com/library/snes9x/",
+   "size_mb": 4,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulation Super Nintendo rapide et compatible."
+  },
+  {
+   "id": "core-bsnes",
+   "name": "Cœur bsnes-mercury (SNES)",
+   "summary": "Émulation SNES orientée précision (profil équilibré).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "libretro-bsnes-mercury-balanced"
+    ]
+   },
+   "requires": [
+    "retroarch"
+   ],
+   "license": "GPL-3.0",
+   "homepage": "https://docs.libretro.com/library/bsnes_mercury_balanced/",
+   "size_mb": 4,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Plus exigeant en CPU que Snes9x."
+   },
+   "category": "emulators",
+   "description": "Émulation SNES orientée précision (profil équilibré)."
+  },
+  {
+   "id": "core-gambatte",
+   "name": "Cœur Gambatte (GB/GBC)",
+   "summary": "Émulation Game Boy et Game Boy Color.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "libretro-gambatte"
+    ]
+   },
+   "requires": [
+    "retroarch"
+   ],
+   "license": "GPL-2.0",
+   "homepage": "https://docs.libretro.com/library/gambatte/",
+   "size_mb": 2,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulation Game Boy et Game Boy Color."
+  },
+  {
+   "id": "core-mgba",
+   "name": "Cœur mGBA (GBA/GB/GBC)",
+   "summary": "Émulation Game Boy Advance précise.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "libretro-mgba"
+    ]
+   },
+   "requires": [
+    "retroarch"
+   ],
+   "license": "MPL-2.0",
+   "homepage": "https://mgba.io",
+   "size_mb": 3,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulation Game Boy Advance précise."
+  },
+  {
+   "id": "core-genesisplusgx",
+   "name": "Cœur Genesis Plus GX (Sega)",
+   "summary": "Mega Drive, Master System, Game Gear, Mega-CD.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "libretro-genesisplusgx"
+    ]
+   },
+   "requires": [
+    "retroarch"
+   ],
+   "license": "Non commerciale",
+   "homepage": "https://docs.libretro.com/library/genesis_plus_gx/",
+   "size_mb": 3,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Mega Drive, Master System, Game Gear, Mega-CD."
+  },
+  {
+   "id": "core-desmume",
+   "name": "Cœur DeSmuME (Nintendo DS)",
+   "summary": "Émulation Nintendo DS.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "libretro-desmume"
+    ]
+   },
+   "requires": [
+    "retroarch"
+   ],
+   "license": "GPL-2.0",
+   "homepage": "https://docs.libretro.com/library/desmume/",
+   "size_mb": 6,
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any",
+    "notes": "Exigeant en CPU sur les petites configurations."
+   },
+   "category": "emulators",
+   "description": "Émulation Nintendo DS."
+  },
+  {
+   "id": "core-beetle-vb",
+   "name": "Cœur Beetle VB (Virtual Boy)",
+   "summary": "Émulation Nintendo Virtual Boy.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "libretro-beetle-vb"
+    ]
+   },
+   "requires": [
+    "retroarch"
+   ],
+   "license": "GPL-2.0",
+   "homepage": "https://docs.libretro.com/library/beetle_vb/",
+   "size_mb": 2,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulation Nintendo Virtual Boy."
+  },
+  {
+   "id": "core-beetle-wswan",
+   "name": "Cœur Beetle WonderSwan",
+   "summary": "Émulation Bandai WonderSwan / Color.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "libretro-beetle-wswan"
+    ]
+   },
+   "requires": [
+    "retroarch"
+   ],
+   "license": "GPL-2.0",
+   "homepage": "https://docs.libretro.com/library/beetle_cygne/",
+   "size_mb": 2,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulation Bandai WonderSwan / Color."
+  },
+  {
+   "id": "mupen64plus",
+   "name": "Mupen64Plus (Nintendo 64)",
+   "summary": "Émulateur Nintendo 64 autonome.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "mupen64plus-ui-console"
+    ]
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://mupen64plus.org",
+   "size_mb": 15,
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl3",
+    "notes": "Performances variables selon les jeux sur GT 710 (pilote nouveau)."
+   },
+   "category": "emulators",
+   "description": "Émulateur Nintendo 64 autonome.",
+   "requires": []
+  },
+  {
+   "id": "mednafen",
+   "name": "Mednafen (PlayStation, PC Engine…)",
+   "summary": "Émulateur multi-systèmes précis, utilisé pour la PlayStation.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "mednafen"
+    ]
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://mednafen.github.io",
+   "size_mb": 12,
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any",
+    "notes": "BIOS PlayStation requis (à fournir légalement)."
+   },
+   "category": "emulators",
+   "description": "Émulateur multi-systèmes précis, utilisé pour la PlayStation.",
+   "requires": []
+  },
+  {
+   "id": "dolphin",
+   "name": "Dolphin (GameCube / Wii)",
+   "summary": "Émulateur GameCube et Wii.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "dolphin-emu"
+    ]
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://dolphin-emu.org",
+   "size_mb": 60,
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "vulkan",
+    "notes": "Incompatible en pratique avec une GeForce GT 710 : GPU moderne requis."
+   },
+   "category": "emulators",
+   "description": "Émulateur GameCube et Wii.",
+   "requires": []
+  },
+  {
+   "id": "dosbox",
+   "name": "DOSBox (MS-DOS)",
+   "summary": "Émulateur PC MS-DOS pour les jeux d'époque.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "dosbox"
+    ]
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://www.dosbox.com",
+   "size_mb": 5,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur PC MS-DOS pour les jeux d'époque.",
+   "requires": []
+  },
+  {
+   "id": "scummvm",
+   "name": "ScummVM",
+   "summary": "Moteur pour jeux d'aventure point & click classiques.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "scummvm"
+    ]
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://www.scummvm.org",
+   "size_mb": 80,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "launch": {
+    "type": "command",
+    "command": [
+     "scummvm",
+     "--fullscreen"
+    ]
+   },
+   "category": "emulators",
+   "description": "Moteur pour jeux d'aventure point & click classiques.",
+   "requires": []
+  },
+  {
+   "id": "stella",
+   "name": "Stella (Atari 2600)",
+   "summary": "Émulateur Atari 2600.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "stella"
+    ]
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://stella-emu.github.io",
+   "size_mb": 8,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "launch": {
+    "type": "command",
+    "command": [
+     "stella"
+    ]
+   },
+   "category": "emulators",
+   "description": "Émulateur Atari 2600.",
+   "requires": []
+  }
+ ]
+}

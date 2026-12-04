@@ -1,0 +1,111 @@
+{
+ "category": "network",
+ "name": "Réseau",
+ "apps": [
+  {
+   "id": "iperf3",
+   "name": "iperf3",
+   "summary": "Mesure du débit réseau local (préparation au streaming).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "iperf3"
+    ]
+   },
+   "license": "BSD-3-Clause",
+   "homepage": "https://iperf.fr",
+   "size_mb": 1,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "network",
+   "description": "Mesure du débit réseau local (préparation au streaming).",
+   "requires": []
+  },
+  {
+   "id": "mtr",
+   "name": "MTR",
+   "summary": "Diagnostic de route et de latence réseau.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "mtr-tiny"
+    ]
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://www.bitwizard.nl/mtr/",
+   "size_mb": 1,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "network",
+   "description": "Diagnostic de route et de latence réseau.",
+   "requires": []
+  },
+  {
+   "id": "speedtest-cli",
+   "name": "Speedtest CLI",
+   "summary": "Test de débit Internet en ligne de commande.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "speedtest-cli"
+    ]
+   },
+   "license": "Apache-2.0",
+   "homepage": "https://github.com/sivel/speedtest-cli",
+   "size_mb": 1,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "network",
+   "description": "Test de débit Internet en ligne de commande.",
+   "requires": []
+  },
+  {
+   "id": "wireguard",
+   "name": "WireGuard (outils)",
+   "summary": "VPN moderne pour jouer à distance sur son réseau.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "wireguard-tools"
+    ]
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://www.wireguard.com",
+   "size_mb": 1,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "network",
+   "description": "VPN moderne pour jouer à distance sur son réseau.",
+   "requires": []
+  },
+  {
+   "id": "syncthing",
+   "name": "Syncthing",
+   "summary": "Synchronisation pair-à-pair des sauvegardes de jeux.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "syncthing"
+    ]
+   },
+   "license": "MPL-2.0",
+   "homepage": "https://syncthing.net",
+   "size_mb": 30,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "network",
+   "description": "Synchronisation pair-à-pair des sauvegardes de jeux.",
+   "requires": []
+  }
+ ]
+}

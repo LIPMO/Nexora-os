@@ -1,0 +1,29 @@
+{
+  "services": [
+    {"id": "xbox", "name": "Xbox Cloud Gaming", "kind": "web",
+     "url": "https://www.xbox.com/play", "color": "#107c10",
+     "requires": "Abonnement Xbox Game Pass Ultimate (compte Microsoft)",
+     "compat": "Client web officiel dans Chromium. Linux n'est pas une plateforme officiellement listée par Microsoft : fonctionne généralement avec Chromium, à valider sur votre réseau. Manette Xbox prise en charge via l'API Gamepad du navigateur.",
+     "min_bandwidth_mbps": 20, "status": "web-unofficial"},
+    {"id": "geforcenow", "name": "NVIDIA GeForce NOW", "kind": "web",
+     "url": "https://play.geforcenow.com", "color": "#76b900",
+     "requires": "Compte NVIDIA GeForce NOW (offre gratuite ou payante)",
+     "compat": "Client web officiel (play.geforcenow.com). NVIDIA cible officiellement Chrome/Edge ; sous Linux le navigateur Chromium n'est pas garanti et un avertissement peut s'afficher. À valider.",
+     "min_bandwidth_mbps": 15, "status": "web-unofficial"},
+    {"id": "steam", "name": "Steam (Big Picture)", "kind": "flatpak",
+     "app": "com.valvesoftware.Steam", "store": "steam", "args": ["-gamepadui"], "color": "#1b2838",
+     "requires": "Compte Steam",
+     "compat": "Client officiel Valve (Flatpak Flathub). Interface Big Picture/Steam Deck à la manette. Les jeux exigeants ne conviennent pas à une GT 710 ; Steam Remote Play depuis un autre PC est recommandé.",
+     "min_bandwidth_mbps": 0, "status": "official"},
+    {"id": "steamlink", "name": "Steam Link", "kind": "flatpak",
+     "app": "com.valvesoftware.SteamLink", "store": "steamlink", "args": [], "color": "#2a475e",
+     "requires": "Un PC avec Steam sur le réseau local",
+     "compat": "Client officiel Valve (Flatpak Flathub) pour diffuser les jeux d'un PC Steam du réseau local.",
+     "min_bandwidth_mbps": 0, "status": "official"},
+    {"id": "moonlight", "name": "Moonlight", "kind": "moonlight",
+     "app": "com.moonlight_stream.Moonlight", "store": "moonlight", "color": "#4f46e5",
+     "requires": "Un PC hôte avec Sunshine (ou GeForce Experience ancien)",
+     "compat": "Client libre officiel (Flatpak Flathub). Décodage H.264 matériel possible sur GT 710 via VDPAU/nouveau selon le modèle ; repli logiciel sinon.",
+     "min_bandwidth_mbps": 0, "status": "official"}
+  ]
+}

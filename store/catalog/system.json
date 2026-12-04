@@ -1,0 +1,70 @@
+{
+ "category": "system",
+ "name": "Système",
+ "apps": [
+  {
+   "id": "joystick-tools",
+   "name": "Outils manette (jstest, evtest)",
+   "summary": "Test et calibrage des manettes.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "joystick",
+     "evtest"
+    ]
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://sourceforge.net/projects/linuxconsole/",
+   "size_mb": 1,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "system",
+   "description": "Test et calibrage des manettes.",
+   "requires": []
+  },
+  {
+   "id": "xboxdrv",
+   "name": "xboxdrv",
+   "summary": "Pilote utilisateur alternatif pour manettes Xbox anciennes.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "xboxdrv"
+    ]
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://xboxdrv.gitlab.io",
+   "size_mb": 1,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Inutile pour la plupart des manettes (pilote xpad intégré)."
+   },
+   "category": "system",
+   "description": "Pilote utilisateur alternatif pour manettes Xbox anciennes.",
+   "requires": []
+  },
+  {
+   "id": "flathub",
+   "name": "Dépôt Flathub",
+   "summary": "Source d'applications Flatpak signées (préconfigurée).",
+   "source": {
+    "type": "flatpak-remote",
+    "remote": "flathub"
+   },
+   "license": "—",
+   "homepage": "https://flathub.org",
+   "size_mb": 0,
+   "protected": true,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "system",
+   "description": "Source d'applications Flatpak signées (préconfigurée).",
+   "requires": []
+  }
+ ]
+}

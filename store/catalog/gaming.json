@@ -1,0 +1,162 @@
+{
+ "category": "gaming",
+ "name": "Gaming",
+ "apps": [
+  {
+   "id": "steam",
+   "name": "Steam",
+   "summary": "Boutique et client de jeux Valve, mode Big Picture à la manette.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.valvesoftware.Steam"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://store.steampowered.com",
+   "size_mb": 600,
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Les jeux récents dépassent les capacités d'une GT 710 ; idéal pour Remote Play."
+   },
+   "launch": {
+    "type": "flatpak",
+    "app": "com.valvesoftware.Steam",
+    "args": [
+     "-gamepadui"
+    ]
+   },
+   "category": "gaming",
+   "description": "Boutique et client de jeux Valve, mode Big Picture à la manette.",
+   "requires": [
+    "flathub"
+   ]
+  },
+  {
+   "id": "steamlink",
+   "name": "Steam Link",
+   "summary": "Jouez aux jeux de votre PC Steam en streaming local.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.valvesoftware.SteamLink"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://store.steampowered.com/remoteplay",
+   "size_mb": 150,
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any",
+    "notes": "Nécessite un PC Steam sur le réseau local."
+   },
+   "launch": {
+    "type": "flatpak",
+    "app": "com.valvesoftware.SteamLink",
+    "args": []
+   },
+   "category": "gaming",
+   "description": "Jouez aux jeux de votre PC Steam en streaming local.",
+   "requires": [
+    "flathub"
+   ]
+  },
+  {
+   "id": "moonlight",
+   "name": "Moonlight",
+   "summary": "Client de streaming de jeux pour hôtes Sunshine / NVIDIA GameStream.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.moonlight_stream.Moonlight"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://moonlight-stream.org",
+   "size_mb": 120,
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any",
+    "notes": "Ethernet recommandé. Décodage matériel selon pilote."
+   },
+   "launch": {
+    "type": "flatpak",
+    "app": "com.moonlight_stream.Moonlight",
+    "args": []
+   },
+   "category": "gaming",
+   "description": "Client de streaming de jeux pour hôtes Sunshine / NVIDIA GameStream.",
+   "requires": [
+    "flathub"
+   ]
+  },
+  {
+   "id": "lutris",
+   "name": "Lutris",
+   "summary": "Gestionnaire de bibliothèque de jeux Linux.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "lutris"
+    ]
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://lutris.net",
+   "size_mb": 60,
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Interface souris/clavier."
+   },
+   "launch": {
+    "type": "command",
+    "command": [
+     "lutris"
+    ]
+   },
+   "category": "gaming",
+   "description": "Gestionnaire de bibliothèque de jeux Linux.",
+   "requires": []
+  },
+  {
+   "id": "gamemode",
+   "name": "GameMode",
+   "summary": "Optimisations CPU automatiques pendant les jeux (Feral).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "gamemode"
+    ]
+   },
+   "license": "BSD-3-Clause",
+   "homepage": "https://github.com/FeralInteractive/gamemode",
+   "size_mb": 2,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "gaming",
+   "description": "Optimisations CPU automatiques pendant les jeux (Feral).",
+   "requires": []
+  },
+  {
+   "id": "mangohud",
+   "name": "MangoHud",
+   "summary": "Affichage des FPS, températures et charge en jeu.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "mangohud"
+    ]
+   },
+   "license": "MIT",
+   "homepage": "https://github.com/flightlessmango/MangoHud",
+   "size_mb": 10,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl3"
+   },
+   "category": "gaming",
+   "description": "Affichage des FPS, températures et charge en jeu.",
+   "requires": []
+  }
+ ]
+}
