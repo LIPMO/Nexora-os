@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs><pattern id="c" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#0a0c0f"/><rect width="8" height="8" fill="#0d1014"/><rect x="8" y="8" width="8" height="8" fill="#0d1014"/></pattern>
+  <radialGradient id="v" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient></defs>
+  <rect width="1920" height="1080" fill="url(#c)"/><rect width="1920" height="1080" fill="url(#v)"/>
+</svg>

@@ -154,3 +154,37 @@ class FakeRunner(Runner):
 
     def called(self, *prefix: str) -> bool:
         return any(tuple(c[: len(prefix)]) == prefix for c in self.calls)
+
+
+# Commands (by prefix) that only read state and are safe to run on a developer machine.
+READ_ONLY_PREFIXES: tuple[tuple[str, ...], ...] = (
+    ("lsblk",), ("findmnt",), ("lspci",), ("dpkg-query",), ("ip",), ("ss",), ("ping",), ("getent",),
+    ("systemctl", "show"), ("systemctl", "is-active"), ("systemctl", "is-enabled"), ("journalctl",),
+    ("nmcli", "-t", "-f"), ("nmcli", "-t", "device", "status"), ("flatpak", "list"), ("flatpak", "remotes"),
+    ("apt", "list"), ("ssh-keygen", "-lf"), ("dumpe2fs", "-h"), ("avahi-browse",), ("df",), ("uname",),
+)
+
+
+class DevRunner(Runner):
+    """Runner for ``nexora serve --dev``: read-only commands run for real,
+    anything that could modify the developer's machine is refused."""
+
+    def _allowed(self, argv: Sequence[str]) -> bool:
+        argv = list(argv)
+        return any(tuple(argv[: len(p)]) == p for p in READ_ONLY_PREFIXES)
+
+    def run(self, argv, *, input=None, timeout=60, check=False, env=None) -> Result:
+        if not self._allowed(argv):
+            res = Result(1, "", f"mode développement : commande désactivée ({argv[0]})")
+            if check:
+                raise CommandError(argv, res)
+            return res
+        return super().run(argv, input=input, timeout=timeout, check=check, env=env)
+
+    def stream(self, argv, on_line, *, timeout=3600, env=None) -> Result:
+        if not self._allowed(argv):
+            return Result(1, "", f"mode développement : commande désactivée ({argv[0]})")
+        return super().stream(argv, on_line, timeout=timeout, env=env)
+
+    def spawn(self, argv, *, env=None):
+        raise CommandError(argv, Result(1, "", "mode développement : lancement désactivé"))

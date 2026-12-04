@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 
 from ..gaming import launch, moonlight
+from . import media
 from ..paths import Paths, get_paths
 from ..store.catalog import Catalog
 
@@ -197,6 +198,14 @@ class Handler(socketserver.StreamRequestHandler):
                 res = {"ok": self.agent.focus_app()}
             elif op == "capture":
                 res = self.agent.capture(req["spec"])
+            elif op == "display":
+                res = media.display_status()
+            elif op == "set_display":
+                res = media.set_display(str(req.get("output", "")), str(req.get("mode", "")))
+            elif op == "audio":
+                res = media.audio_status()
+            elif op == "set_audio":
+                res = media.set_audio(req.get("volume"), req.get("muted"))
             else:
                 raise ValueError("opération inconnue")
             out = {"ok": True, "result": res}

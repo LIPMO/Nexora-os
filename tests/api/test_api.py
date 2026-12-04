@@ -245,3 +245,27 @@ def test_users_and_logs_admin_only(console, admin_client, runner):
 @pytest.mark.parametrize("path", ["/api/games/cover/snes/media/..%2F..%2F..%2Fetc%2Fpasswd", "/static/../../etc/passwd"])
 def test_no_path_traversal(console, path):
     assert console.get(path).status_code in (404, 400)
+
+
+def test_session_audio_and_display(console):
+    assert console.get("/api/session/audio").json()["volume"] == 40
+    r = console.post("/api/session/audio", json={"volume": 55})
+    assert r.status_code == 200 and r.json()["volume"] == 55
+    assert console.post("/api/session/audio", json={"volume": 999}).status_code == 400
+    assert console.post("/api/session/audio", json={"volume": True}).status_code == 400
+
+
+def test_wallpapers_upload_and_traversal(console, admin_client):
+    assert console.get("/api/wallpapers").json() == {"wallpapers": []}
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 64
+    r = console.post("/api/wallpapers", files={"file": ("../../evil name.png", png, "image/png")})
+    assert r.status_code == 200, r.text
+    name = r.json()["name"]
+    assert "/" not in name
+    assert console.get("/api/wallpapers").json()["wallpapers"] == [name]
+    assert console.get(f"/api/wallpapers/{name}").content == png
+    assert console.post("/api/wallpapers", files={"file": ("x.png", b"<script>", "image/png")}).status_code == 400
+    assert console.get("/api/wallpapers/..%2F..%2Fetc%2Fpasswd").status_code == 404
+    # remote unauthenticated client cannot upload
+    admin_client.cookies.clear()
+    assert admin_client.post("/api/wallpapers", files={"file": ("y.png", png, "image/png")}).status_code == 401

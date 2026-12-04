@@ -21,7 +21,8 @@ def _serve(args) -> None:
         # Development: run privileged actions in-process inside a sandbox root.
         from .context import Context
         from .helper.client import InProcessHelper
-        ctx = Context()
+        from .runner import DevRunner
+        ctx = Context(runner=DevRunner())
         if str(ctx.paths.root) == "/":
             sys.exit("--dev exige NEXORA_ROOT vers un dossier de test (jamais / )")
         helper = InProcessHelper(ctx)

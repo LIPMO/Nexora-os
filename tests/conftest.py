@@ -115,6 +115,10 @@ class FakeSession:
             if argv[3] == "list":
                 return {"returncode": 0, "stdout": "Name, ID\nDesktop, 1\nSteam Big Picture, 2\n", "stderr": ""}
             return {"returncode": 0, "stdout": "Successfully paired\n", "stderr": ""}
+        if op == "audio":
+            return {"volume": 40, "muted": False, "sink": "HDMI"}
+        if op == "set_audio":
+            return {"volume": kw.get("volume") or 40, "muted": bool(kw.get("muted")), "sink": "HDMI"}
         return {"ok": True}
 
 

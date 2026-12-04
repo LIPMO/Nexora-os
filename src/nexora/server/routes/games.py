@@ -121,6 +121,37 @@ def session_focus(target: str, p: Principal = Depends(require("play")), st: AppS
         raise HTTPException(409, str(e)) from e
 
 
+@router.get("/session/display")
+def session_display(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return _session(st, "display")
+
+
+@router.post("/session/display")
+def session_set_display(body: dict = Body(...), p: Principal = Depends(require("settings.personal")), st: AppState = Depends(state)):
+    return _session(st, "set_display", output=str(body.get("output", "")), mode=str(body.get("mode", "")))
+
+
+@router.get("/session/audio")
+def session_audio(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return _session(st, "audio")
+
+
+@router.post("/session/audio")
+def session_set_audio(body: dict = Body(...), p: Principal = Depends(require("settings.personal")), st: AppState = Depends(state)):
+    volume = body.get("volume")
+    if volume is not None and (not isinstance(volume, int) or isinstance(volume, bool) or not 0 <= volume <= 150):
+        raise HTTPException(400, "volume invalide (0 à 150)")
+    muted = body.get("muted")
+    return _session(st, "set_audio", volume=volume, muted=None if muted is None else bool(muted))
+
+
+def _session(st: AppState, op: str, **kw):
+    try:
+        return st.session.call(op, timeout=15, **kw)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e)) from e
+
+
 # --- apps and cloud -----------------------------------------------------------------
 @router.post("/apps/{app_id}/launch")
 def launch_app(app_id: str, p: Principal = Depends(require("play")), st: AppState = Depends(state)):

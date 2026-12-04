@@ -4,10 +4,10 @@ from __future__ import annotations
 import threading
 import time
 
-from fastapi import APIRouter, Body, Depends, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Body, Depends, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse, StreamingResponse
 
-from ...config import ACCENTS, HOME_TILES, SettingsError
+from ...config import ACCENTS, HOME_TILES, SettingsError, atomic_write
 from ...security.auth import Principal
 from ...system import disks, metrics, persistence, services
 from ..deps import principal, require, require_confirm, state
@@ -213,3 +213,50 @@ def job(job_id: int, p: Principal = Depends(require("read")), st: AppState = Dep
     if j is None:
         raise HTTPException(404, "tâche introuvable")
     return j.to_dict()
+
+
+# --- user wallpapers --------------------------------------------------------------------
+WALLPAPER_EXT = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+WALLPAPER_MAX = 15 * 1024 * 1024
+WALLPAPER_MAGIC = (b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"RIFF")
+
+
+def _wallpaper_file(st: AppState, name: str):
+    base = st.ctx.paths.wallpapers.resolve()
+    f = (base / name).resolve()
+    if not f.is_relative_to(base) or f.suffix.lower() not in WALLPAPER_EXT:
+        raise HTTPException(404, "image introuvable")
+    return f
+
+
+@router.get("/wallpapers")
+def list_wallpapers(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    d = st.ctx.paths.wallpapers
+    names = sorted(f.name for f in d.iterdir() if f.is_file() and f.suffix.lower() in WALLPAPER_EXT) if d.is_dir() else []
+    return {"wallpapers": names[:200]}
+
+
+@router.get("/wallpapers/{name}")
+def get_wallpaper(name: str, p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    f = _wallpaper_file(st, name)
+    if not f.is_file():
+        raise HTTPException(404, "image introuvable")
+    return FileResponse(f, media_type=WALLPAPER_EXT[f.suffix.lower()], headers={"Cache-Control": "max-age=3600"})
+
+
+@router.post("/wallpapers")
+async def upload_wallpaper(file: UploadFile = File(...), p: Principal = Depends(require("settings.personal")), st: AppState = Depends(state)):
+    import re
+    name = re.sub(r"[^A-Za-z0-9_.-]", "_", (file.filename or "image").rsplit("/", 1)[-1])[:60]
+    if not re.match(r"^[A-Za-z0-9_][A-Za-z0-9_.-]*$", name):
+        raise HTTPException(400, "nom de fichier invalide")
+    data = await file.read(WALLPAPER_MAX + 1)
+    if len(data) > WALLPAPER_MAX:
+        raise HTTPException(413, "image trop volumineuse (15 Mo max)")
+    if not data.startswith(WALLPAPER_MAGIC):
+        raise HTTPException(400, "format non reconnu (PNG, JPEG ou WebP)")
+    st.ctx.paths.wallpapers.mkdir(parents=True, exist_ok=True)
+    f = _wallpaper_file(st, name)
+    atomic_write(f, data, mode=0o644)
+    st.db.log_event("settings", f"fond d'écran ajouté: {name}", actor=p.username)
+    return {"name": name}

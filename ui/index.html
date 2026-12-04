@@ -1,1 +1,26 @@
-<!DOCTYPE html><title>NEXORA</title>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXORA</title>
+  <link rel="icon" href="/static/assets/logo.svg">
+  <link rel="stylesheet" href="/static/css/nexora.css">
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <div id="wallpaper"></div>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><img src="/static/assets/logo.svg" alt=""><span>NEXORA</span></div>
+      <div class="spacer"></div>
+      <div class="status-icons" id="status"></div>
+      <div class="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
+    </header>
+    <main id="view"></main>
+    <footer class="hints" id="hints"></footer>
+  </div>
+  <div id="layer"></div>
+  <div id="toasts"></div>
+</body>
+</html>
