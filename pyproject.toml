@@ -12,7 +12,7 @@ dynamic = ["version"]
 dependencies = ["fastapi>=0.115,<0.116", "uvicorn>=0.32", "psutil>=5.9", "python-multipart>=0.0.9"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6", "playwright>=1.40"]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
 session = ["evdev>=1.6"]
 
 [project.scripts]

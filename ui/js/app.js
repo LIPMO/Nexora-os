@@ -170,6 +170,14 @@ async function vncRequestDialog(n) {
 }
 
 // --- overlays ------------------------------------------------------------------------
+async function volume(delta) {
+  try {
+    const a = await api.get("/api/session/audio");
+    const r = await api.post("/api/session/audio", { volume: Math.max(0, Math.min(150, a.volume + delta)) });
+    toast("Volume", `${r.volume} %${r.muted ? " (muet)" : ""}`);
+  } catch (e) { errorToast(e, "Volume"); }
+}
+
 async function quickMenu() {
   if (topModal()) return;
   const o = app.overview || {};
@@ -188,6 +196,8 @@ async function quickMenu() {
       running ? btn("Reprendre", act(async () => api.post("/api/session/focus/app")), { kind: "primary", ico: "play", def: true }) : null,
       running ? btn("Quitter l'application", act(async () => { await api.post("/api/session/stop"); toast("Application fermée"); }), { kind: "danger", ico: "stop" }) : null,
       btn("Accueil", act(() => app.home()), { ico: "home", def: !running }),
+      btn("Volume −", async () => volume(-10), { ico: "audio" }),
+      btn("Volume +", async () => volume(10), { ico: "audio" }),
       btn("Paramètres", act(() => app.go("settings")), { ico: "settings" }),
       btn("Arrêter le partage d'écran", act(async () => { await api.post("/api/remote/vnc/stop"); toast("Partage d'écran arrêté"); }), { ico: "screen" }),
       btn("Verrouiller l'administration", act(async () => { await app.lockAdmin(); toast("Administration verrouillée"); }), { ico: "lock" }),

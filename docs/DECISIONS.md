@@ -1,0 +1,55 @@
+# Décisions techniques
+
+Chaque décision indique le contexte, le choix retenu et ses conséquences.
+
+## D1 — Debian 13 « trixie » + live-build
+
+- **Contexte** : il faut une base stable, maintenue, avec des firmwares non libres disponibles et des outils Live éprouvés.
+- **Choix** : Debian 13 avec live-build 1:20250505, image `iso-hybrid` (UEFI via GRUB, BIOS via syslinux) et squashfs compressé en zstd.
+- **Conséquences** : les mises à jour de sécurité arrivent via `trixie-security`. zstd décompresse plus vite que xz sur un CPU modeste, au prix d'une image un peu plus grande.
+
+## D2 — GT 710 : nouveau + Mesa, pas le pilote propriétaire
+
+- **Contexte** : la GT 710 existe en Kepler (GK208, la plus courante) et en Fermi (GF119). Le pilote NVIDIA 470 « legacy » (le dernier compatible Kepler) **n'existe plus dans Debian 13**. Les versions actuelles du pilote NVIDIA ne prennent pas en charge Kepler.
+- **Choix** : pilote libre `nouveau` avec Mesa 25. Une entrée de démarrage « graphismes sans échec » (`nomodeset`, Chromium sans accélération GPU) est prévue pour les écrans noirs.
+- **Conséquences** : la gestion d'énergie et la montée en fréquence du GPU sont limitées sous nouveau, faute de reclocking sur Kepler. Les performances 3D sont donc modestes : la GT 710 convient au rétro-gaming 2D et 3D léger, au streaming Moonlight et au cloud gaming. Elle ne convient **pas** aux jeux PC récents en local. Voir [HARDWARE.md](HARDWARE.md).
+
+## D3 — Interface : Chromium en mode kiosk + ES modules sans build
+
+- **Contexte** : il faut une interface TV riche, pilotable à la manette, et une équipe réduite.
+- **Choix** : HTML/CSS/JS vanilla servis par l'API, Chromium `--kiosk` dans openbox sans décorations, et la Gamepad API (mapping standard Xbox).
+- **Conséquences** : aucune chaîne de build front. La même pile de développement sert à l'interface et au dashboard. Chromium consomme environ 300 à 500 Mo de RAM, ce qui reste acceptable sur 8 Go.
+
+## D4 — Séparation des privilèges en trois processus
+
+- **Choix** : l'API tourne sans privilèges (utilisateur `nexora`). Le helper root n'exécute que des actions en liste blanche. L'agent de session tourne sous `player`.
+- **Conséquences** : une faille dans l'API ne donne ni shell root ni exécution de commandes arbitraires. Les secrets (mot de passe Wi-Fi, mot de passe administrateur) ne passent jamais sur une ligne de commande : ils sont écrits dans des fichiers keyfile en 0600 ou passés par stdin.
+
+## D5 — Store : catalogue vérifié, apt Debian et Flathub seulement
+
+- **Choix** : le Store ne manipule que des **identifiants du catalogue**, et le helper résout lui-même les paquets. Sources acceptées : dépôts Debian signés et Flathub (dépôt ajouté depuis un fichier `.flatpakrepo` livré dans l'image). Une erreur de signature GPG interrompt l'opération.
+- **Conséquences** : aucun script Internet n'est exécuté. Ajouter une application revient à modifier un fichier JSON, validé au chargement.
+
+## D6 — Moonlight via Flathub
+
+- **Contexte** : `moonlight-qt` n'est pas empaqueté dans Debian 13.
+- **Choix** : utiliser le Flatpak officiel `com.moonlight_stream.Moonlight`, installable depuis le Store. NEXORA l'utilise en ligne de commande : `pair`, `list`, `stream`.
+
+## D7 — Persistance : une partition ext4 ajoutée à la clé
+
+- **Choix** : l'ISO hybride est écrite telle quelle, puis une partition est ajoutée dans l'espace libre, depuis NEXORA (assistant) ou depuis `make-usb.sh --persistence`. `persistence-media=removable-usb` restreint la recherche aux clés USB.
+- **Conséquences** : la mise à jour par réécriture de l'ISO efface la clé. Les mises à jour se font donc en place (apt) avec sauvegarde préalable, et l'export des sauvegardes vers un autre support USB est proposé.
+
+## D8 — État partagé dans SQLite
+
+- **Contexte** : la console et le dashboard sont deux processus distincts.
+- **Choix** : SQLite en mode WAL pour les sessions, notifications et demandes VNC. Les réglages sont dans un fichier JSON écrit de façon atomique et relu quand il change.
+
+## D9 — Pas de swap disque
+
+- **Choix** : zram (zstd, 40 % de la RAM). live-boot n'active pas les partitions swap trouvées (option `swap` non passée).
+- **Conséquences** : rien n'est écrit sur les disques internes, et la clé USB est ménagée.
+
+## D10 — Mises à jour sûres
+
+- **Choix** : avant toute mise à jour, des vérifications préalables (persistance active, ≥ 1,5 Go libres, système de fichiers propre) puis une sauvegarde `pre-update`. La mise à jour lance `apt-get dist-upgrade`, puis `dpkg --configure -a` et `apt-get -f install` en cas d'échec, puis `dpkg --audit`. La dernière sauvegarde valide n'est jamais supprimée.

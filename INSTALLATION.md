@@ -1,0 +1,80 @@
+# Installation de NEXORA OS sur une clé USB
+
+NEXORA OS **ne s'installe jamais sur l'ordinateur**. Il démarre depuis une clé USB, et vos disques internes ne sont pas modifiés.
+
+## Ce qu'il faut
+
+- une clé USB de **16 Go minimum** (USB 3 recommandé ; 32 Go ou plus pour stocker beaucoup de jeux) ;
+- l'image `nexora-os-<version>-amd64.iso` et son fichier `.sha256`, disponibles dans les *Releases* GitHub ou à construire soi-même (voir plus bas) ;
+- un PC 64 bits qui démarre en UEFI ou en BIOS.
+
+> ⚠️ **Le contenu de la clé USB sera entièrement effacé.**
+
+## 1. Vérifier l'image
+
+```sh
+sha256sum -c nexora-os-<version>-amd64.iso.sha256
+```
+Sous Windows : `certutil -hashfile nexora-os-<version>-amd64.iso SHA256`, puis comparer avec le contenu du fichier `.sha256`.
+
+## 2. Écrire la clé
+
+### Linux (script fourni, avec garde-fous)
+
+```sh
+sudo scripts/make-usb.sh nexora-os-<version>-amd64.iso /dev/sdX --persistence
+```
+Le script :
+- refuse tout disque qui n'est pas **USB et amovible**, ainsi que tout disque contenant un système monté ;
+- vérifie la somme SHA-256 ;
+- demande de **taper le nom du périphérique** pour confirmer ;
+- relit la clé après écriture ;
+- avec `--persistence`, crée tout de suite la partition de données `nexora-data`.
+
+### Windows / macOS
+
+Utilisez un outil d'écriture d'image en **mode image disque (DD)** : balenaEtcher, Rufus (choisir « mode DD » si demandé), ou `dd` sous macOS. La persistance sera alors créée au premier démarrage par l'assistant.
+
+## 3. Démarrer sur la clé
+
+1. Branchez la clé, puis allumez le PC en appuyant sur la touche du **menu de démarrage** (souvent F12, F11, F8 ou Échap).
+2. Choisissez la clé USB (en mode UEFI si possible).
+3. Le menu NEXORA s'affiche :
+
+| Entrée | Usage |
+|---|---|
+| **NEXORA OS** | Démarrage normal, avec persistance |
+| graphismes sans échec | Écran noir ou GT 710 capricieuse (`nomodeset`) |
+| session temporaire | Rien n'est conservé |
+| chargé en mémoire (toram) | Le système est copié en RAM (≥ 6 Go conseillés) |
+| réparer la persistance | Vérifie et répare la partition de données (après une coupure de courant, par exemple) |
+
+Si le PC refuse de démarrer la clé, désactivez **Secure Boot** dans le firmware UEFI.
+
+## 4. Premier démarrage
+
+L'assistant se pilote à la manette (A valider, B retour) :
+1. langue ;
+2. réseau : Ethernet automatique ou Wi-Fi avec le clavier virtuel ;
+3. test de la manette ;
+4. **persistance** : création de la partition `nexora-data` dans l'espace libre de la clé, puis redémarrage pour l'activer ;
+5. **compte administrateur** : nom, mot de passe (dashboard web et SSH) et code PIN (accès Administration à la manette) ;
+6. préférences ;
+7. récapitulatif des services, tous désactivés par défaut sauf le dashboard web en réseau local.
+
+## 5. Ajouter des jeux
+
+NEXORA ne fournit **aucun jeu ni BIOS commercial**. Utilisez vos propres sauvegardes, obtenues légalement :
+- dashboard web → **Jeux** → choisir le système → glisser les fichiers ;
+- ou par SSH dans `~player/Games/roms/<système>/` ;
+- les BIOS vont dans `Games/bios` : NEXORA vérifie leur empreinte MD5 et indique ceux qui manquent.
+
+## Construire l'ISO soi-même
+
+Prérequis : Linux avec Docker (le build utilise un conteneur privilégié Debian 13).
+
+```sh
+scripts/build-iso.sh            # produit out/nexora-os-<version>-amd64.iso + .sha256
+scripts/test-vm.sh out/nexora-os-<version>-amd64.iso all   # tests en machine virtuelle (QEMU)
+```
+L'ISO n'est jamais ajoutée au dépôt git.

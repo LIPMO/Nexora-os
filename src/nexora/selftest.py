@@ -52,6 +52,20 @@ def wait_for(fn, timeout: float) -> bool:
     return False
 
 
+def internal_disks_readonly() -> bool:
+    """Every internal disk (and its partitions) must be read-only after the disk guard ran."""
+    try:
+        from .context import Context
+        from .system import disks
+        report = disks.classify(Context())
+    except Exception:  # noqa: BLE001
+        return False
+    internal = [d for d in report if d["role"] == "internal"]
+    for d in internal:
+        emit(f"internal_disk={d['path']} protected={d.get('protected')}")
+    return all(d.get("protected") for d in internal)
+
+
 def main() -> int:
     cmdline = Path("/proc/cmdline").read_text()
     mode = next((a.split("=", 1)[1] for a in cmdline.split() if a.startswith("nexora.selftest=")), "1")
@@ -70,9 +84,20 @@ def main() -> int:
     results["display"] = wait_for(lambda: Path("/tmp/.X11-unix/X0").exists(), 180)
     results["ui_kiosk"] = wait_for(lambda: subprocess.run(["pgrep", "-f", "nexora-ui"], capture_output=True).returncode == 0, 240)
     results["session_agent"] = wait_for(lambda: Path("/run/nexora-session/session.sock").exists(), 120)
+    results["internal_disks_readonly"] = internal_disks_readonly()
     persistence_mounted = any("/run/live/persistence" in l for l in Path("/proc/mounts").read_text().splitlines())
     results["persistence_mounted"] = persistence_mounted
-    if mode == "persist-write":
+    if mode == "persist-setup":
+        # Exercise the real code path: the privileged helper creates the partition on the boot USB key.
+        try:
+            from .helper.client import SocketHelperClient
+            res = SocketHelperClient("/run/nexora/helper.sock").call("persistence.setup", {}, timeout=900)
+            emit(f"persistence_partition={res.get('device')}")
+            results["persistence_created"] = bool(res.get("device"))
+        except Exception as e:  # noqa: BLE001
+            emit(f"persistence_error={e}")
+            results["persistence_created"] = False
+    elif mode == "persist-write":
         MARKER.parent.mkdir(parents=True, exist_ok=True)
         MARKER.write_text(json.dumps({"written": time.time(), "host": socket.gethostname()}))
         subprocess.run(["sync"])
@@ -82,9 +107,13 @@ def main() -> int:
     for k, v in results.items():
         emit(f"{k}={'OK' if v else 'FAIL'}")
     # persistence_mounted is informational unless a persistence test is running.
-    required = {k: v for k, v in results.items() if k != "persistence_mounted" or mode.startswith("persist")}
+    needs_persistence = mode in ("persist-write", "persist-check")
+    required = {k: v for k, v in results.items() if k != "persistence_mounted" or needs_persistence}
     ok = all(required.values())
     emit("RESULT=" + ("PASS" if ok else "FAIL"))
+    if "nexora.selftest.poweroff" in cmdline:
+        delay = next((a.split("=", 1)[1] for a in cmdline.split() if a.startswith("nexora.selftest.poweroff=")), "0")
+        subprocess.Popen(["/bin/sh", "-c", f"sleep {int(delay) if delay.isdigit() else 0}; sync; systemctl poweroff"])
     return 0 if ok else 1
 
 

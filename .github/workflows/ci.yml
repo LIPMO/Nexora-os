@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "ruff>=0.6"
+      - name: Python (ruff)
+        run: ruff check .
+      - name: Shell scripts (shellcheck)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck scripts/*.sh system/deb/usr/lib/nexora/* system/deb/usr/bin/nexora system/deb/DEBIAN/postinst system/deb/DEBIAN/prerm build/live/auto/config build/live/config/hooks/normal/*.hook.chroot
+      - name: JavaScript syntax
+        run: for f in ui/js/*.js ui/js/views/*.js admin/js/*.js tests/e2e/*.js; do node --check "$f"; done
+      - name: JSON data files
+        run: for f in store/catalog/*.json gaming/*.json; do python -m json.tool "$f" > /dev/null; done
+
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - name: Unit and API tests
+        run: pytest -q
+
+  ui-e2e:
+    runs-on: ubuntu-24.04
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+      - run: npm install -g playwright@1 && npx playwright install --with-deps chromium
+      - name: Console UI + web dashboard (Playwright)
+        run: scripts/test-ui.sh "$RUNNER_TEMP/screens"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-screenshots
+          path: ${{ runner.temp }}/screens
+          retention-days: 14
+
+  package:
+    runs-on: ubuntu-24.04
+    needs: [lint, tests]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build nexora-core.deb
+        run: scripts/build-deb.sh
+      - name: Install test in Debian 13
+        run: |
+          docker run --rm -v "$PWD/out:/out" debian:trixie bash -c '
+            apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends /out/nexora-core_*_all.deb >/dev/null
+            su -s /bin/sh nexora -c "nexora serve --mode console --port 8080" & sleep 5
+            curl -fs 127.0.0.1:8080/api/health'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexora-core-deb
+          path: out/*.deb
