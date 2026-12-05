@@ -69,6 +69,7 @@ Voir `out/vm-test/summary.txt` après `scripts/test-vm.sh`.
 | installation 1 : depuis la clé | **PASS** : NEXORA installé par le helper sur un disque virtio de 20 Go (table GPT façon Windows effacée), données copiées, environ 5 min en émulation |
 | installation 2 : disque seul, BIOS | **PASS** : GRUB BIOS, racine `/dev/vda3` ext4, données copiées retrouvées, auto-test complet OK |
 | installation 3 : disque seul, UEFI + Secure Boot | **PASS** : OVMF avec clés Microsoft, `secure_boot=enabled`, shim → GRUB → noyau signés, auto-test complet OK |
+| clé USB, UEFI + Secure Boot (`live-uefi`) | **PASS** : OVMF avec clés Microsoft, `secure_boot=enabled`, la clé démarre par shim → GRUB → noyau signés de l'ISO, auto-test complet OK (persistance non créée dans ce test) |
 
 ## Prochaines tâches
 
