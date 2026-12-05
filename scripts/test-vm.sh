@@ -75,7 +75,7 @@ run_vm() {  # $1 = name, $2 = extra kernel parameters
     echo "== VM « $name » : $params"
     # shellcheck disable=SC2086
     qemu-system-x86_64 -machine q35 $ACCEL -m "$MEM" -smp 4 \
-        -kernel "$WORK/vmlinuz" -initrd "$WORK/initrd.img" -append "$BASE $params nexora.selftest.poweroff=20" \
+        -kernel "$WORK/vmlinuz" -initrd "$WORK/initrd.img" -append "$BASE $params nexora.selftest.poweroff=60" \
         -device qemu-xhci,id=xhci \
         -drive if=none,id=stick,file="$OUT/usb-stick.img",format=raw \
         -device usb-storage,bus=xhci.0,drive=stick,removable=on \
@@ -90,8 +90,12 @@ run_vm() {  # $1 = name, $2 = extra kernel parameters
 
 wait_vm() {  # $1 = name, $2 = serial log; waits for the self-test result, takes a screenshot
     local name=$1 log=$2
-    local start=$SECONDS shot_done=0 result_at=0
+    local start=$SECONDS shot_done=0 result_at=0 late_done=0
     while kill -0 "$QEMU_PID" 2>/dev/null; do
+        # Second screenshot 35 s after the result: the kiosk page may still be loading at result time.
+        if [ $shot_done = 1 ] && [ $late_done = 0 ] && [ $((SECONDS - result_at)) -ge 35 ]; then
+            late_done=1; screenshot "$name-ui"
+        fi
         if grep -q "NEXORA-SELFTEST: RESULT=" "$log" && [ $shot_done = 0 ]; then
             shot_done=1
             screenshot "$name"
@@ -162,6 +166,6 @@ if [ "$SUITE" = install ] || [ "$SUITE" = all ]; then
         RESULTS+=("disque installé, UEFI + Secure Boot: NON TESTÉ (OVMF absent)")
     fi
 fi
-rm -f "$OUT/usb-stick.img" "$OUT/internal.img"
+[ -n "${KEEP_IMAGES:-}" ] || rm -f "$OUT/usb-stick.img" "$OUT/internal.img"
 printf '%s\n' "${RESULTS[@]}" | tee "$OUT/summary.txt"
 ! grep -q FAIL "$OUT/summary.txt"

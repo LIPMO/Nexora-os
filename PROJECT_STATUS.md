@@ -9,6 +9,7 @@
 - ✅ **126 tests automatisés passent** (unitaires et API) ; le test d'interface Playwright (console TV et dashboard) passe aussi.
 - ✅ **Persistance testée en VM** : création de la partition `nexora-data` par le helper sur la clé de démarrage, écriture, puis relecture après redémarrage.
 - ✅ **L'ISO se construit aussi sur GitHub Actions** (artefact `nexora-iso`).
+- ✅ **Installation optionnelle sur disque dur testée en VM** : installation, puis démarrage du disque en BIOS et en UEFI avec Secure Boot actif.
 - ❌ **Aucun test sur matériel physique** : GT 710, manettes Xbox réelles, Wi-Fi réel et clé USB réelle restent à tester. Aucune performance n'a été mesurée.
 
 ## Vocabulaire
@@ -22,7 +23,7 @@ Non commencée · En développement · Implémentée · Testée (automatiquement
 | Système | ISO Live USB hybride (UEFI + BIOS) | Testée (build et démarrage en VM BIOS) — En attente de test physique |
 | Système | Menu de démarrage (normal, sans échec, temporaire, toram, réparation) | Implémentée — En attente de test physique |
 | Système | Sans installation, disques internes en lecture seule (diskguard + udev) | Testée (unitaires et VM : disque virtio protégé à chaque démarrage) — En attente de test physique |
-| Système | Installation optionnelle sur disque dur entier (confirmation tapée, TV uniquement, UEFI Secure Boot + BIOS) | Testée (unitaires et API) — test VM : voir plus bas — En attente de test physique |
+| Système | Installation optionnelle sur disque dur entier (confirmation tapée, TV uniquement, UEFI Secure Boot + BIOS) | Testée (unitaires, API et VM : installation, démarrage BIOS, démarrage UEFI avec Secure Boot actif) — En attente de test physique |
 | Système | Persistance USB : création par l'assistant ou `make-usb.sh`, recherche limitée aux supports USB | Testée (VM : création, écriture, relecture après redémarrage) — En attente de test physique |
 | Système | Protection contre les coupures : journal ext4, écritures atomiques, SQLite WAL, `forcefsck` | Implémentée — En attente de test physique (coupure réelle) |
 | Système | zram, journald borné, pas de swap disque | Implémentée |
@@ -62,11 +63,14 @@ Voir `out/vm-test/summary.txt` après `scripts/test-vm.sh`.
 | persistance 1 : création | **PASS** : partition `/dev/sda3` `nexora-data` créée par le helper sur la clé de démarrage en cours d'utilisation |
 | persistance 2 : écriture | **PASS** : persistance montée au démarrage, marqueur écrit |
 | persistance 3 : relecture | **PASS** : marqueur retrouvé après redémarrage |
+| installation 1 : depuis la clé | **PASS** : NEXORA installé par le helper sur un disque virtio de 20 Go (table GPT façon Windows effacée), données copiées, environ 5 min en émulation |
+| installation 2 : disque seul, BIOS | **PASS** : GRUB BIOS, racine `/dev/vda3` ext4, données copiées retrouvées, auto-test complet OK |
+| installation 3 : disque seul, UEFI + Secure Boot | **PASS** : OVMF avec clés Microsoft, `secure_boot=enabled`, shim → GRUB → noyau signés, auto-test complet OK |
 
 ## Prochaines tâches
 
 1. Tests sur matériel physique (voir [docs/TESTING.md](docs/TESTING.md)) : GT 710, manettes, Wi-Fi, clé réelle, coupure de courant.
-2. Test VM en UEFI (OVMF) et Secure Boot.
+2. Test VM de la clé Live elle-même en UEFI + Secure Boot (le disque installé l'est déjà).
 3. Test réel d'installation Store dans la VM (réseau), Moonlight avec un hôte Sunshine.
 4. Appairage Bluetooth des manettes depuis l'interface (aujourd'hui par SSH).
 5. Traduction anglaise complète, persistance chiffrée (LUKS) en option.

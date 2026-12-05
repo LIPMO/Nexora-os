@@ -9,7 +9,8 @@ Légende : **Testée VM** = vérifiée automatiquement en machine virtuelle QEMU
 | Plate-forme | Statut | Notes |
 |---|---|---|
 | QEMU q35, BIOS (SeaBIOS), clé USB émulée | Testée VM | Démarrage, protection du disque interne, persistance (création, écriture, relecture) : PASS le 2026-12-04 |
-| QEMU, UEFI (OVMF) | Implémentée (GRUB EFI présent dans l'ISO) — test VM UEFI à ajouter | |
+| QEMU, UEFI (OVMF) + Secure Boot | Testée VM pour le **disque installé** (shim et GRUB signés, `secure_boot=enabled`) ; clé Live en UEFI : à tester | 2026-12-05 |
+| QEMU, BIOS, disque installé (virtio) | Testée VM | Installation et démarrage : PASS le 2026-12-05 |
 | PC Intel, UEFI | En attente de test physique | Secure Boot : désactiver si refus |
 | PC Intel, BIOS / CSM | En attente de test physique | |
 

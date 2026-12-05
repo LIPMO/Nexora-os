@@ -38,7 +38,7 @@ CONFIRM_WORD = "EFFACER"
 LIVE_PACKAGES = ("live-boot", "live-boot-initramfs-tools", "live-tools", "live-config", "live-config-systemd")
 # User data copied on request: accounts and settings, games, saves, controller and RetroArch configuration.
 DATA_PATHS = ("etc/nexora", "var/lib/nexora", "home/player")
-SELFTEST_ARGS = "console=tty0 console=ttyS0,115200 nexora.selftest=1 nexora.selftest.poweroff=20"
+SELFTEST_ARGS = "console=tty0 console=ttyS0,115200 nexora.selftest=1 nexora.selftest.poweroff=60"
 
 LAYOUT = """label: gpt
 size=1MiB, type=21686148-6449-6E6F-744E-656564454649, name="bios-boot"
