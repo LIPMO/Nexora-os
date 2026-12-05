@@ -50,10 +50,42 @@ DEFAULTS: dict[str, Any] = {
                      "lb": 4, "rb": 5, "view": 8, "menu": 9, "guide": 16},
         },
     },
-    "moonlight": {"hosts": [], "resolution": "1080", "fps": 60,
-                  "bitrate_kbps": 15000, "audio": "stereo"},
+    "moonlight": {"hosts": [], "resolution": "1080", "fps": 60, "bitrate_kbps": 0, "audio": "stereo",
+                  "codec": "auto", "decoder": "auto", "hdr": False, "yuv444": False, "vsync": True,
+                  "frame_pacing": False, "game_optimization": True, "audio_on_host": False,
+                  "multi_controller": True, "performance_overlay": False, "quit_after": False},
     "setup": {"done": False, "completed_steps": []},
 }
+
+# Moonlight stream settings (moonlight-qt command-line options). bitrate_kbps 0 = automatic.
+ML_RESOLUTIONS = ("720", "1080", "1440", "2160")
+ML_FPS = (30, 60, 90, 120, 144)
+ML_AUDIO = ("stereo", "5.1-surround", "7.1-surround")
+ML_CODECS = ("auto", "H.264", "HEVC", "AV1")
+ML_DECODERS = ("auto", "hardware", "software")
+ML_TOGGLES = ("hdr", "yuv444", "vsync", "frame_pacing", "game_optimization", "audio_on_host",
+              "multi_controller", "performance_overlay", "quit_after")
+ML_MAX_BITRATE = 150000
+
+
+def validate_moonlight(ml: dict) -> None:
+    if str(ml.get("resolution")) not in ML_RESOLUTIONS:
+        raise SettingsError("résolution Moonlight invalide")
+    if ml.get("fps") not in ML_FPS or isinstance(ml.get("fps"), bool):
+        raise SettingsError("fréquence d'images Moonlight invalide")
+    b = ml.get("bitrate_kbps")
+    if not isinstance(b, int) or isinstance(b, bool) or not (b == 0 or 500 <= b <= ML_MAX_BITRATE):
+        raise SettingsError("débit Moonlight invalide (0 = automatique, sinon 500 à 150000 kb/s)")
+    if ml.get("audio") not in ML_AUDIO:
+        raise SettingsError("configuration audio Moonlight invalide")
+    if ml.get("codec") not in ML_CODECS:
+        raise SettingsError("codec vidéo Moonlight invalide")
+    if ml.get("decoder") not in ML_DECODERS:
+        raise SettingsError("décodeur Moonlight invalide")
+    for k in ML_TOGGLES:
+        if not isinstance(ml.get(k), bool):
+            raise SettingsError(f"réglage Moonlight invalide : {k}")
+
 
 _HOSTNAME_RE = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
 LANGUAGES = ("fr", "en")
@@ -101,6 +133,7 @@ def validate(s: dict) -> dict:
         raise SettingsError("zone morte invalide")
     if not isinstance(s["updates"]["auto_nexora"], bool):
         raise SettingsError("réglage de mise à jour invalide")
+    validate_moonlight(s["moonlight"])
     tv = s["tv"]
     if not isinstance(tv["scale"], int) or tv["scale"] not in TV_SCALES:
         raise SettingsError("taille d'interface invalide")

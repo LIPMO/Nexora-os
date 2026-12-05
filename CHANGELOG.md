@@ -2,9 +2,22 @@
 
 Format inspiré de *Keep a Changelog* ; versions selon *Semantic Versioning*.
 
-## [Non publié]
+## [0.2.0] — 2026-12-05
+
+> Version de développement, **non testée sur matériel physique**. Testée automatiquement : tests unitaires et API, tests d'interface Playwright, démarrage, persistance, installation sur disque et Secure Boot en machine virtuelle QEMU.
 
 ### Ajouté
+- **Mises à jour à distance de NEXORA** :
+  - une console installée (ou une clé avec persistance) vérifie toutes les 6 h la dernière version publiée du projet et l'installe seule, hors partie en cours ;
+  - bouton « Installer » et interrupteur « automatique » dans *Administration → Mises à jour* et dans le dashboard web ;
+  - seule la page des versions GitHub du projet est contactée ; taille et empreinte SHA-256 vérifiées ; signature OpenSSH exigée dès qu'une clé de signature est installée ;
+  - sauvegarde avant installation ; une version n'est publiée qu'après les tests automatiques et VM de la CI.
+- **Mise à jour d'une installation depuis la clé** : sur un disque qui contient déjà NEXORA, l'installateur propose « Mettre à jour (garder tout) ». Jeux, sauvegardes, applications Flathub, réglages, comptes, Wi-Fi et manettes Bluetooth sont conservés, sans reformatage ni mot `EFFACER`.
+- **Réglages complets de Moonlight** (*Moonlight → Qualité du flux*) :
+  - préréglages Économie, Équilibré, Qualité max et Latence minimale ;
+  - résolution jusqu'à 4K, jusqu'à 144 images/s, débit automatique ou de 5 à 150 Mb/s ;
+  - codec (H.264, HEVC, AV1), décodage matériel ou logiciel, audio 5.1/7.1 ;
+  - HDR, couleurs 4:4:4, V-Sync, régularité des images, optimisations des jeux, son sur le PC, plusieurs manettes, statistiques à l'écran, fermeture du jeu en quittant.
 - **Installation optionnelle sur un disque dur** (demande utilisateur : place insuffisante sur la clé pour Steam et Big Picture) :
   - entrée de démarrage « Installer NEXORA OS sur un disque dur » et bouton dans *Administration → Disques* ;
   - le disque entier est effacé, après confirmation tapée `EFFACER`, depuis la TV uniquement ;
@@ -40,6 +53,7 @@ Format inspiré de *Keep a Changelog* ; versions selon *Semantic Versioning*.
 - Mises à jour et sauvegardes automatiques fonctionnent sans persistance USB sur un système installé.
 
 ### Corrigé
+- Moonlight : la liste des applications d'un PC Sunshine est récupérée de façon fiable (sortie simple sans jaquettes, attente du réveil du PC, message clair quand le PC n'est pas appairé ou injoignable, bouton « Réessayer »).
 - Le nettoyage automatique pouvait supprimer des sauvegardes **manuelles** : seules les sauvegardes automatiques (et les sauvegardes de sécurité au-delà de 3) sont désormais supprimées.
 
 ## [0.1.0] — 2026-12-04 — première version de développement

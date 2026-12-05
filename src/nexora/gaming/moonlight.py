@@ -6,6 +6,7 @@ import ipaddress
 import re
 import secrets
 
+from .. import config
 from ..context import Context
 from ..network import nm
 
@@ -86,23 +87,36 @@ def explain_list_error(res: dict) -> tuple[str, bool | None]:
     return ("liste des applications impossible" + (f" : {last[0][:200]}" if last else ""), None)
 
 
+def recommended_bitrate(resolution: str, fps: int, hdr: bool = False, yuv444: bool = False) -> int:
+    """Automatic bitrate (kb/s), close to Moonlight's own defaults: 1080p60 → 20 Mb/s, 4K60 → 80 Mb/s."""
+    base = {"720": 5000, "1080": 10000, "1440": 20000, "2160": 40000}[str(resolution)]
+    kbps = base * max(fps, 30) / 30
+    if yuv444:
+        kbps *= 1.5   # full colour resolution: about 50 % more data for the same sharpness
+    if hdr:
+        kbps *= 1.2   # 10-bit
+    return int(min(config.ML_MAX_BITRATE, round(kbps / 1000) * 1000))
+
+
+def _flag(name: str, on: bool) -> str:
+    return f"--{name}" if on else f"--no-{name}"
+
+
 def stream_spec(address: str, app: str, opts: dict) -> dict:
     if not app or len(app) > 100 or any(c in app for c in "\n\r\0"):
         raise MoonlightError("application invalide")
-    res = RESOLUTIONS.get(str(opts.get("resolution", "1080")))
-    if not res:
-        raise MoonlightError("résolution invalide")
-    fps = int(opts.get("fps", 60))
-    if fps not in (30, 60, 90, 120):
-        raise MoonlightError("fréquence d'images invalide")
-    bitrate = int(opts.get("bitrate_kbps", 15000))
-    if not 500 <= bitrate <= 150000:
-        raise MoonlightError("débit invalide")
-    audio = opts.get("audio", "stereo")
-    if audio not in ("stereo", "5.1-surround", "7.1-surround"):
-        raise MoonlightError("configuration audio invalide")
-    argv = [*base_cmd(), "stream", check_address(address), app, "--resolution", res, "--fps", str(fps),
-            "--bitrate", str(bitrate), "--audio-config", audio, "--display-mode", "fullscreen"]
+    ml = {**config.DEFAULTS["moonlight"], **{k: v for k, v in opts.items() if k != "hosts"}}
+    try:
+        config.validate_moonlight(ml)
+    except config.SettingsError as e:
+        raise MoonlightError(str(e)) from e
+    res = str(ml["resolution"])
+    bitrate = ml["bitrate_kbps"] or recommended_bitrate(res, ml["fps"], ml["hdr"], ml["yuv444"])
+    argv = [*base_cmd(), "stream", check_address(address), app,
+            "--resolution", RESOLUTIONS[res], "--fps", str(ml["fps"]), "--bitrate", str(bitrate),
+            "--audio-config", ml["audio"], "--video-codec", ml["codec"], "--video-decoder", ml["decoder"],
+            "--display-mode", "fullscreen", "--capture-system-keys", "fullscreen", "--keep-awake"]
+    argv += [_flag(k.replace("_", "-"), ml[k]) for k in config.ML_TOGGLES]
     return {"kind": "moonlight", "item_id": f"moonlight:{address}", "title": f"Moonlight — {app}", "argv": argv}
 
 

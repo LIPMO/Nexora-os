@@ -5,7 +5,7 @@
 
 NEXORA OS est un système **Live USB de jeu** pour PC modestes, basé sur Debian 13. Il démarre depuis une clé USB, sans jamais toucher aux disques internes, et transforme le PC en console de salon pilotée à la manette Xbox.
 
-> **État du projet** : version 0.1.0, en développement. L'ISO se construit et est testée automatiquement en machine virtuelle. **Aucun test sur matériel physique n'a encore été fait** (GT 710, manettes réelles, Wi-Fi réel). Le détail par fonctionnalité est dans [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **État du projet** : version 0.2.0, en développement. L'ISO se construit et est testée automatiquement en machine virtuelle. **Aucun test sur matériel physique n'a encore été fait** (GT 710, manettes réelles, Wi-Fi réel). Le détail par fonctionnalité est dans [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Fonctionnalités
 
@@ -22,7 +22,8 @@ NEXORA OS est un système **Live USB de jeu** pour PC modestes, basé sur Debian
 - **Temps de jeu** : durée par jeu et par service, aujourd'hui, sur 7 jours et au total, rangée « Continuer à jouer » sur l'accueil, bouton « Jeu au hasard ».
 - **Bluetooth** : appairage des manettes et casques depuis *Paramètres → Bluetooth*, à la manette, sans PIN ni terminal.
 - **Cloud gaming** : Xbox Cloud Gaming, GeForce NOW, Steam Big Picture, Steam Link.
-- **Moonlight** : hôtes Sunshine (détection, appairage par code PIN, réglages, diagnostic).
+- **Moonlight** : hôtes Sunshine (détection, appairage par code PIN, diagnostic) et réglages complets du flux : préréglages, débit jusqu'à 150 Mb/s, HEVC/AV1, HDR, 4:4:4.
+- **Mises à jour à distance** : une console installée se met à jour seule depuis les versions validées du projet ; une installation se met aussi à jour depuis la clé en gardant tout.
 - **Dashboard web responsive** (téléphone, tablette, PC) en HTTPS, limité au réseau local :
   - état du système, jeux et import, Store ;
   - réseau, services, sauvegardes, mises à jour, journaux, comptes.

@@ -81,3 +81,18 @@ def test_tv_settings_validation(tmp_path):
     for bad in ({"scale": 101}, {"overscan": 9}, {"screensaver_min": 7}, {"overscan": "2"}):
         with _pt.raises(SettingsError):
             st.update({"tv": bad})
+
+
+def test_moonlight_settings_validation(tmp_path):
+    import pytest as _pt
+
+    from nexora.config import Settings, SettingsError
+    st = Settings(tmp_path / "s.json")
+    ml = st.get()["moonlight"]
+    assert ml["bitrate_kbps"] == 0 and ml["codec"] == "auto" and ml["vsync"] is True
+    out = st.update({"moonlight": {"bitrate_kbps": 80000, "codec": "AV1", "yuv444": True, "fps": 144}})["moonlight"]
+    assert (out["bitrate_kbps"], out["codec"], out["yuv444"], out["fps"]) == (80000, "AV1", True, 144)
+    for bad in ({"bitrate_kbps": 151000}, {"bitrate_kbps": True}, {"codec": "h264"}, {"hdr": 1},
+                {"fps": "60"}, {"audio": "mono"}, {"decoder": "fast"}):
+        with _pt.raises(SettingsError):
+            st.update({"moonlight": bad})

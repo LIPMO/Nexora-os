@@ -13,12 +13,14 @@ Merci de **ne pas ouvrir d'issue publique**. Utilisez le signalement privé de G
 - **les secrets** : NEXORA **ne demande ni ne stocke les mots de passe des services** (Xbox, NVIDIA, Steam), qui se connectent sur leurs propres pages. Les mots de passe Wi-Fi sont écrits uniquement dans le fichier de configuration NetworkManager (0600 root), jamais sur une ligne de commande, jamais dans les journaux, jamais réaffichés. Le gestionnaire de mots de passe de Chromium est désactivé par politique ;
 - **les privilèges** : l'API n'a aucun privilège. Le helper root exécute uniquement des actions en liste blanche aux paramètres validés, sans action « commande libre ». L'agent de session revalide chaque lancement. Le compte `player` n'a pas sudo ;
 - **le partage d'écran** : lecture seule par défaut. Le contrôle exige une acceptation sur la TV, et chaque session a un mot de passe aléatoire ;
-- **les installations** : uniquement depuis le catalogue vérifié (dépôts Debian signés, Flathub). Aucun script Internet n'est exécuté.
+- **les installations** : uniquement depuis le catalogue vérifié (dépôts Debian signés, Flathub). Aucun script Internet n'est exécuté ;
+- **les mises à jour de NEXORA** : téléchargées uniquement depuis les versions GitHub du projet, en HTTPS vérifié. Les redirections sont limitées aux hôtes de fichiers de GitHub. La taille et le SHA-256 du paquet doivent correspondre au manifeste, et une signature OpenSSH est exigée dès qu'une clé est installée. Le paquet n'est installé qu'après une sauvegarde (voir D12).
 
 **Limites connues** :
 - Le certificat HTTPS du dashboard est **auto-signé** et généré sur chaque clé. Le navigateur affiche un avertissement à la première connexion : vérifiez l'empreinte affichée dans *Administration → Sécurité*.
 - Quelqu'un qui a un accès physique à la clé USB peut lire la partition de persistance, qui **n'est pas chiffrée** dans cette version.
 - La console TV est considérée comme de confiance (accès physique) : les fonctions de jeu, de réseau et le Store y sont accessibles sans mot de passe. L'administration exige le code PIN.
+- Les mises à jour de NEXORA ne sont **pas encore signées** hors ligne : elles reposent sur TLS et sur l'empreinte publiée dans la version GitHub (voir D12).
 - Plusieurs administrateurs partagent un seul compte SSH `nxadmin`, dont le mot de passe est celui du dernier administrateur qui l'a changé.
 
 ## Durcissement appliqué

@@ -341,3 +341,12 @@ def test_nexora_update_status_never_fails(console, monkeypatch):
     r = console.get("/api/updates/nexora").json()
     assert r["available"] is False and r["current"] and "injoignable" in r["error"]
     assert console.post("/api/updates/nexora", json={"confirm": True}).status_code in (401, 403)
+
+
+def test_moonlight_quality_settings_api(console):
+    ml = console.get("/api/moonlight").json()
+    assert ml["auto_bitrate_kbps"] == 20000 and "AV1" in ml["options"]["codec"]
+    r = console.patch("/api/settings", json={"moonlight": {"resolution": "2160", "bitrate_kbps": 0, "fps": 60}})
+    assert r.status_code == 200
+    assert console.get("/api/moonlight").json()["auto_bitrate_kbps"] == 80000
+    assert console.patch("/api/settings", json={"moonlight": {"codec": "VP9"}}).status_code == 400

@@ -81,6 +81,11 @@ La clé manque de place pour Steam, de gros jeux ou beaucoup d'applications ? NE
 
 Le disque installé démarre en **UEFI**, Secure Boot compris (chaîne signée Debian), et en **BIOS**. Le menu de démarrage du disque garde une entrée « graphismes sans échec ». Les autres disques internes restent en lecture seule. L'installation se lance uniquement depuis la TV, jamais depuis le dashboard web. Gardez la clé : elle reste un système de secours complet.
 
+### Mettre à jour une installation
+
+- **Automatiquement** (à partir de la 0.2.0) : la console vérifie toutes les 6 h la dernière version publiée et l'installe seule quand aucun jeu ne tourne. Elle fait d'abord une sauvegarde. Le bouton est dans *Administration → Mises à jour*, où l'on peut aussi couper l'automatisme. Redémarrez après l'installation pour tout recharger.
+- **Depuis une clé** (indispensable pour une installation 0.1.0, qui n'a pas encore les mises à jour à distance) : démarrez sur une clé récente, lancez l'installateur et choisissez le disque marqué « NEXORA déjà installé », puis **« Mettre à jour (garder tout) »**. Le système est remplacé. Jeux, sauvegardes, applications Flathub (Steam…), réglages, comptes, Wi-Fi et manettes Bluetooth sont conservés. Les applications installées depuis les dépôts Debian sont à réinstaller.
+
 ## Construire l'ISO soi-même
 
 Prérequis : Linux avec Docker (le build utilise un conteneur privilégié Debian 13), environ 15 Go libres et une connexion Internet.

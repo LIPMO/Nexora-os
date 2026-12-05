@@ -7,6 +7,7 @@ import time
 from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
+from ... import config
 from ...gaming import launch, library, moonlight, playtime
 from ...security.auth import Principal
 from ...store import operations
@@ -211,7 +212,11 @@ def ml_overview(p: Principal = Depends(require("read")), st: AppState = Depends(
     ml = st.settings.section("moonlight")
     sm = operations.installed_state(st.ctx, st.catalog)
     return {**ml, "installed": sm.get("moonlight", {}).get("installed", False), "pairing": st.pairing,
-            "resolutions": list(moonlight.RESOLUTIONS)}
+            "resolutions": list(moonlight.RESOLUTIONS),
+            "auto_bitrate_kbps": moonlight.recommended_bitrate(ml["resolution"], ml["fps"], ml["hdr"], ml["yuv444"]),
+            "options": {"resolution": list(config.ML_RESOLUTIONS), "fps": list(config.ML_FPS),
+                        "audio": list(config.ML_AUDIO), "codec": list(config.ML_CODECS),
+                        "decoder": list(config.ML_DECODERS), "max_bitrate_kbps": config.ML_MAX_BITRATE}}
 
 
 @router.get("/moonlight/discover")

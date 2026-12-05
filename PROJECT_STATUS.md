@@ -1,6 +1,6 @@
 # État du projet NEXORA OS
 
-**Version** : 0.1.0 (développement) · **Mise à jour** : 2026-12-04 · **Branche** : `ccr-5af18eb0-g0c9ny`
+**Version** : 0.2.0 (développement) · **Mise à jour** : 2026-12-05 · **Branche** : `ccr-5af18eb0-g0c9ny`
 
 ## Résumé honnête
 
@@ -40,7 +40,7 @@ Non commencée · En développement · Implémentée · Testée (automatiquement
 | Store | Installation, désinstallation et mise à jour apt et Flatpak avec progression et historique | Implémentée (logique testée avec commandes simulées) — En attente de test réel en VM avec réseau |
 | Cloud | Xbox Cloud Gaming, GeForce NOW (Chromium, profils séparés) | Implémentée — En attente de test physique |
 | Cloud | Steam Big Picture, Steam Link (Flatpak) | Implémentée — En attente de test physique |
-| Moonlight | Détection, appairage PIN, liste des applications, flux, réglages, diagnostic | Implémentée (testée avec simulation) — En attente de test avec un hôte Sunshine |
+| Moonlight | Détection, appairage PIN, liste des applications, flux, réglages complets (codec, HDR, 4:4:4, débit jusqu'à 150 Mb/s, préréglages), diagnostic | Implémentée (testée avec simulation) — En attente de test avec un hôte Sunshine |
 | Serveur | API locale et dashboard web responsive en HTTPS | Testée (Playwright et VM : HTTPS joignable depuis l'hôte) |
 | Distant | Terminal SSH (désactivé par défaut, réseau local, fail2ban) | Implémentée — désactivation par défaut testée en VM |
 | Distant | Partage d'écran x11vnc et noVNC, contrôle soumis à acceptation sur la TV | Implémentée (flux d'approbation testé via l'API) — En attente de test réel |
@@ -50,6 +50,8 @@ Non commencée · En développement · Implémentée · Testée (automatiquement
 | Sauvegardes | Automatiques toutes les 3 h (ignorées sans changement) et manuelles, SHA-256, restauration sûre, sauvegardes manuelles jamais supprimées automatiquement, export | Testée (unitaires et API) |
 | Sauvegardes | Écriture rapide : données sur la clé en ~3 s, sauvegarde de jeu RetroArch toutes les 10 s, sync à la fermeture d'un jeu | Implémentée (configuration testée) — En attente de test de coupure de courant sur matériel physique |
 | Mises à jour | Vérifications préalables, sauvegarde, dist-upgrade, réparation | Implémentée (logique testée avec simulation) — En attente de test réel |
+| Mises à jour de NEXORA à distance | Manifeste de version GitHub, SHA-256, signature optionnelle, sauvegarde, minuteur 6 h, boutons TV et web | Implémentée (testée avec simulation) — En attente de la première version publiée (v0.2.0) et d'un test réel |
+| Mise à jour d'une installation depuis la clé | Remplacement du système en gardant les données | Implémentée (testée avec commandes simulées) — En attente de test en VM et sur matériel |
 | Sécurité | scrypt, sessions, verrouillage, CSRF, CSP, nftables, séparation des privilèges | Testée (unitaires, API, VM pour le pare-feu) |
 | Matériel | GT 710 (nouveau) | Limitée matériellement (pas de reclocking) — En attente de test physique |
 | Matériel | Adaptateur sans fil Xbox | Incompatible (pilote xone non inclus) |

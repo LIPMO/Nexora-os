@@ -31,6 +31,8 @@ Généré par `scripts/gen-api-doc.py` à partir du code. Toutes les routes sont
 | GET | `/api/updates/preflight` | `admin` |  |
 | POST | `/api/updates/check` | `admin` |  |
 | POST | `/api/updates/run` | `admin` |  |
+| GET | `/api/updates/nexora` | `read` | Is a newer NEXORA version published? (never fails: errors are returned as a message). |
+| POST | `/api/updates/nexora` | `admin` |  |
 | GET | `/api/remote/status` | `read` |  |
 | POST | `/api/remote/ssh` | `admin` |  |
 | POST | `/api/remote/vnc/start` | `admin` |  |

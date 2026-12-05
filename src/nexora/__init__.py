@@ -1,5 +1,5 @@
 """NEXORA OS core package — YOUR GAME. YOUR CONTROL."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 PRODUCT = "NEXORA OS"
 SLOGAN = "YOUR GAME. YOUR CONTROL."

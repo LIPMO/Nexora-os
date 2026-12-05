@@ -274,6 +274,11 @@ body.overscan-guide #app { outline: .35rem dashed var(--accent); outline-offset:
   transition: left 8s ease-in-out, top 8s ease-in-out; }
 #saver .drift .time { font-size: 5rem; font-weight: 800; letter-spacing: .1rem; }
 #saver .drift .hint { font-size: 1rem; color: rgba(255,255,255,.3); }
-.stepper { display: inline-flex; align-items: center; gap: .9rem; font-weight: 700; min-width: 11rem; justify-content: space-between; }
-.stepper b { color: var(--accent); font-size: .8rem; opacity: .7; }
-.focused .stepper b { opacity: 1; }
+.lr { display: inline-flex; align-items: center; gap: .9rem; font-weight: 700; min-width: 11rem; justify-content: space-between; }
+.lr b { color: var(--accent); font-size: .8rem; opacity: .7; }
+.focused .lr b { opacity: 1; }
+.lr.on span { color: var(--accent); }
+.ml-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1rem 0 1.4rem; }
+.ml-presets .card { min-height: 0; padding: 1rem 1.1rem; }
+.ml-presets .card.active { box-shadow: inset 0 0 0 .15rem var(--accent); }
+.ml-presets .sub { font-size: .85rem; }

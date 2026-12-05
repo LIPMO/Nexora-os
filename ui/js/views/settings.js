@@ -179,7 +179,7 @@ export default async function settings({ app, params }) {
       const step = (list, v, d) => list[Math.max(0, Math.min(list.length - 1, list.indexOf(v) + d))];
       const set = async (patch, msg) => { if (await save({ tv: { ...tv, ...patch } }, msg)) draw(); };
       const lr = (title, sub, value, onLeft, onRight) => {
-        const el = row(title, sub, h("span", { class: "stepper" }, h("b", {}, "◀"), h("span", {}, value), h("b", {}, "▶")), onRight);
+        const el = row(title, sub, h("span", { class: "lr" }, h("b", {}, "◀"), h("span", {}, value), h("b", {}, "▶")), onRight);
         el.addEventListener("nx-left", (e) => { e.preventDefault(); onLeft(); });
         el.addEventListener("nx-right", (e) => { e.preventDefault(); onRight(); });
         return el;

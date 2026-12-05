@@ -54,6 +54,13 @@ Chaque décision indique le contexte, le choix retenu et ses conséquences.
 
 - **Choix** : avant toute mise à jour, des vérifications préalables (persistance active, ≥ 1,5 Go libres, système de fichiers propre) puis une sauvegarde `pre-update`. La mise à jour lance `apt-get dist-upgrade`, puis `dpkg --configure -a` et `apt-get -f install` en cas d'échec, puis `dpkg --audit`. La dernière sauvegarde valide n'est jamais supprimée.
 
+## D12 — Mises à jour de NEXORA à distance
+
+- **Contexte** : `nexora-core` ne vient pas d'un dépôt Debian, donc `apt` ne peut pas le mettre à jour. L'utilisateur veut que sa console installée se mette à jour sans intervention.
+- **Choix** : chaque version taguée `vX.Y.Z` publie, après les tests automatiques et VM, le paquet `nexora-core_X.Y.Z_all.deb` et un manifeste `nexora-update.json` (version, taille, SHA-256, notes) dans les versions GitHub du projet. La console lit `releases/latest`. Les redirections sont limitées aux hôtes de fichiers de GitHub et le certificat est vérifié. Le paquet doit correspondre exactement au manifeste. Le paquet est installé par `apt-get` dans une unité systemd séparée, après une sauvegarde. Le minuteur ne fait rien pendant une partie.
+- **Signature** : le dépôt n'a pas encore de clé de signature. Dès qu'un fichier `/usr/share/nexora/update-signers` est présent, une signature `ssh-keygen -Y` du manifeste devient obligatoire. Le secret CI `NEXORA_UPDATE_KEY` la produit.
+- **Conséquences** : la confiance repose sur TLS, sur le dépôt épinglé et sur l'empreinte publiée avec le paquet. Quelqu'un qui contrôlerait le compte GitHub du projet pourrait publier une mise à jour. La signature hors ligne supprime ce risque : c'est l'étape suivante recommandée. Les consoles déjà installées en 0.1.0 n'ont pas ce mécanisme : elles passent une fois par « Mettre à jour (garder tout) » depuis une clé récente.
+
 ## D11 — Installation optionnelle sur un disque entier
 
 - **Contexte** : la consigne initiale était « Live USB uniquement ». En pratique, une clé USB manque vite de place pour Steam, Big Picture et les gros jeux. L'utilisateur a demandé de pouvoir choisir entre le démarrage Live et une installation sur disque dur.

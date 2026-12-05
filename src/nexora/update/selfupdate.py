@@ -54,7 +54,7 @@ def _check_url(url: str) -> None:
     u = urllib.parse.urlparse(url)
     if u.scheme != "https" or u.hostname not in ALLOWED_HOSTS:
         raise SelfUpdateError(f"source de mise à jour refusée : {u.hostname}")
-    if u.hostname == "github.com" and not u.path.startswith(f"/{REPO}/releases/"):
+    if u.hostname == "github.com" and not u.path.lower().startswith(f"/{REPO}/releases/".lower()):
         raise SelfUpdateError("source de mise à jour refusée")
 
 

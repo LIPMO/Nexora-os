@@ -149,3 +149,26 @@ def test_moonlight_list_errors_are_explained():
     assert "introuvable" in msg and paired is None
     assert "Store" in moonlight.explain_list_error({"returncode": 1, "stdout": "",
         "stderr": "error: app/com.moonlight_stream.Moonlight/x86_64/master not installed"})[0]
+
+
+def test_moonlight_quality_settings(paths):
+    spec = moonlight.stream_spec("192.168.1.20", "Steam Big Picture", {
+        "resolution": "2160", "fps": 120, "bitrate_kbps": 0, "codec": "HEVC", "decoder": "hardware",
+        "hdr": True, "yuv444": False, "vsync": False, "frame_pacing": True, "performance_overlay": True})
+    argv = spec["argv"]
+    val = lambda opt: argv[argv.index(opt) + 1]  # noqa: E731
+    assert val("--resolution") == "3840x2160" and val("--fps") == "120"
+    assert val("--video-codec") == "HEVC" and val("--video-decoder") == "hardware"
+    assert int(val("--bitrate")) == moonlight.recommended_bitrate("2160", 120, hdr=True) == 150000
+    assert {"--hdr", "--no-yuv444", "--no-vsync", "--frame-pacing", "--performance-overlay",
+            "--game-optimization", "--multi-controller", "--no-quit-after", "--keep-awake"} <= set(argv)
+    assert launch.validate_spec(spec, paths, Catalog(REPO / "store/catalog"))
+    # automatic bitrate follows Moonlight's own scale; a manual value is used as is
+    assert moonlight.recommended_bitrate("1080", 60) == 20000
+    assert moonlight.recommended_bitrate("720", 30) == 5000
+    manual = moonlight.stream_spec("pc", "Desktop", {"bitrate_kbps": 95000})["argv"]
+    assert manual[manual.index("--bitrate") + 1] == "95000"
+    for bad in ({"codec": "VP9"}, {"decoder": "gpu"}, {"hdr": "yes"}, {"bitrate_kbps": 200000},
+                {"bitrate_kbps": 100}, {"resolution": "4k"}, {"fps": 75}):
+        with pytest.raises(moonlight.MoonlightError):
+            moonlight.stream_spec("pc", "Desktop", bad)
