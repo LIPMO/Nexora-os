@@ -38,6 +38,11 @@ CONFIRM_WORD = "EFFACER"
 LIVE_PACKAGES = ("live-boot", "live-boot-initramfs-tools", "live-tools", "live-config", "live-config-systemd")
 # User data copied on request: accounts and settings, games, saves, controller and RetroArch configuration.
 DATA_PATHS = ("etc/nexora", "var/lib/nexora", "home/player")
+# Kept when an existing installation is updated in place: user data, Flatpak apps (Steam...),
+# Wi-Fi networks, paired Bluetooth controllers, SSH host keys and the machine identity.
+PRESERVE_PATHS = ("home", "etc/nexora", "var/lib/nexora", "var/lib/flatpak", "etc/NetworkManager/system-connections",
+                  "var/lib/bluetooth", "etc/ssh", "etc/machine-id")
+KEEP_DIR = ".nexora-keep"
 SYSTEM_FACTOR = 3                 # installed system ≈ 3 x the zstd squashfs
 SPACE_MARGIN = 2 * 1024**3        # free room left after installation (logs, updates)
 HIDDEN_DISK_RE = re.compile(r"^/dev/mmcblk\d+(boot\d+|rpmb)$")   # eMMC hardware areas, not real disks
@@ -114,7 +119,11 @@ def candidates(ctx: Context) -> list[dict]:
             warnings.append("contient des partitions Linux")
         if d["partitions"]:
             warnings.append(f"{len(d['partitions'])} partition(s) et toutes leurs données seront supprimées")
-        out.append({"path": d["path"], "model": d.get("model") or "", "size": d.get("size"),
+        parts = {p["path"]: p for p in d["partitions"]}
+        root_p, esp_p = parts.get(partition_path(d["path"], 3)), parts.get(partition_path(d["path"], 2))
+        nexora = bool(root_p and root_p.get("label") == ROOT_LABEL and (root_p.get("fstype") or "") == "ext4"
+                      and esp_p and (esp_p.get("fstype") or "") == "vfat")
+        out.append({"path": d["path"], "model": d.get("model") or "", "size": d.get("size"), "nexora": nexora,
                     "transport": d.get("transport"), "removable": d.get("removable"), "role": d["role"],
                     "partitions": d["partitions"], "eligible": not reasons, "reasons": reasons,
                     "warnings": warnings})
@@ -223,10 +232,16 @@ def verify(target: Path) -> list[str]:
 
 
 def install(ctx: Context, disk: str, expected_size: int, keep_data: bool = False,
-            progress=lambda pct, msg: None, extra_cmdline: str = "") -> dict:
-    """Erase ``disk`` and install NEXORA OS on it. Runs as root in the helper."""
+            progress=lambda pct, msg: None, extra_cmdline: str = "", upgrade: bool = False) -> dict:
+    """Erase ``disk`` and install NEXORA OS on it, or (``upgrade``) replace the system of an existing
+    NEXORA installation while keeping its data (:data:`PRESERVE_PATHS`). Runs as root in the helper."""
     cand = _check_target(ctx, disk, expected_size)
-    _check_space(ctx, cand, keep_data)
+    if upgrade:
+        if not cand.get("nexora"):
+            raise InstallError("aucune installation NEXORA sur ce disque : choisissez une installation complète")
+        keep_data = False                      # the disk's own data is kept; nothing is copied from the key
+    else:
+        _check_space(ctx, cand, keep_data)
     r = ctx.runner
     p_esp, p_root = partition_path(disk, 2), partition_path(disk, 3)
     lock = ctx.paths.run / "install-target"
@@ -246,27 +261,11 @@ def install(ctx: Context, disk: str, expected_size: int, keep_data: bool = False
                    env={"DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C.UTF-8"})
 
     try:
-        progress(2, "Préparation du disque")
-        old_parts = [p["path"] for p in cand["partitions"]]
-        for p in cand["partitions"]:
-            if "[SWAP]" in (p.get("mountpoints") or []):
-                run(["swapoff", p["path"]], timeout=120)     # e.g. a Linux swap partition activated at boot
-        for dev in [disk, *old_parts]:
-            r.run(["blockdev", "--setrw", dev], timeout=10)
-        run(["wipefs", "-a", *old_parts, disk], timeout=120)
-
-        progress(5, "Création des partitions (GPT)")
-        run(["sfdisk", "-q", "--wipe", "always", "--wipe-partitions", "always", disk], input=LAYOUT, timeout=120)
-        r.run(["partx", "-u", disk], timeout=30)
-        r.run(["udevadm", "settle"], timeout=60)
-        _wait_for(ctx, [partition_path(disk, 1), p_esp, p_root])
-        for dev in (partition_path(disk, 1), p_esp, p_root):
-            r.run(["blockdev", "--setrw", dev], timeout=10)
-
-        progress(8, "Formatage")
-        run(["mkfs.vfat", "-F", "32", "-n", ESP_LABEL, p_esp], timeout=300)
-        run(["mkfs.ext4", "-F", "-q", "-L", ROOT_LABEL, p_root], timeout=1800)
-        run(["mount", p_root, str(target)], timeout=60)
+        kept: list[str] = []
+        if upgrade:
+            kept = _upgrade_in_place(ctx, disk, cand, target, p_root, run, progress)
+        else:
+            _fresh_layout(ctx, disk, cand, target, p_esp, p_root, run, progress)
 
         progress(10, "Copie du système")
         last = [10]
@@ -283,6 +282,9 @@ def install(ctx: Context, disk: str, expected_size: int, keep_data: bool = False
                        on_line, timeout=7200)
         if not res.ok:
             raise InstallError("copie du système impossible : " + res.stdout[-400:])
+        if upgrade:
+            progress(76, "Restauration de vos jeux, applications et réglages")
+            _restore_preserved(target, kept, run)
 
         if keep_data:
             progress(76, "Copie de vos jeux, sauvegardes et réglages")
@@ -348,8 +350,71 @@ def install(ctx: Context, disk: str, expected_size: int, keep_data: bool = False
             disks.guard(ctx)                   # back to read-only for the rest of the Live session
         except disks.DiskError:
             pass
-    progress(100, "Installation terminée : retirez la clé USB puis redémarrez")
-    return {"disk": disk, "root": p_root, "efi": p_esp, "keep_data": keep_data, "reboot_required": True}
+    progress(100, ("Mise à jour terminée" if upgrade else "Installation terminée") + " : retirez la clé USB puis redémarrez")
+    return {"disk": disk, "root": p_root, "efi": p_esp, "keep_data": keep_data, "upgrade": upgrade, "reboot_required": True}
+
+
+def _fresh_layout(ctx, disk, cand, target, p_esp, p_root, run, progress) -> None:
+    """Wipe the disk, create the GPT layout, format and mount the new root."""
+    r = ctx.runner
+    progress(2, "Préparation du disque")
+    old_parts = [p["path"] for p in cand["partitions"]]
+    for p in cand["partitions"]:
+        if "[SWAP]" in (p.get("mountpoints") or []):
+            run(["swapoff", p["path"]], timeout=120)     # e.g. a Linux swap partition activated at boot
+    for dev in [disk, *old_parts]:
+        r.run(["blockdev", "--setrw", dev], timeout=10)
+    run(["wipefs", "-a", *old_parts, disk], timeout=120)
+
+    progress(5, "Création des partitions (GPT)")
+    run(["sfdisk", "-q", "--wipe", "always", "--wipe-partitions", "always", disk], input=LAYOUT, timeout=120)
+    r.run(["partx", "-u", disk], timeout=30)
+    r.run(["udevadm", "settle"], timeout=60)
+    _wait_for(ctx, [partition_path(disk, 1), p_esp, p_root])
+    for dev in (partition_path(disk, 1), p_esp, p_root):
+        r.run(["blockdev", "--setrw", dev], timeout=10)
+
+    progress(8, "Formatage")
+    run(["mkfs.vfat", "-F", "32", "-n", ESP_LABEL, p_esp], timeout=300)
+    run(["mkfs.ext4", "-F", "-q", "-L", ROOT_LABEL, p_root], timeout=1800)
+    run(["mount", p_root, str(target)], timeout=60)
+
+
+def _upgrade_in_place(ctx, disk, cand, target, p_root, run, progress) -> list[str]:
+    """Mount the existing root, set the user's data aside on the same filesystem, remove the old system."""
+    r = ctx.runner
+    progress(2, "Vérification de l'installation existante")
+    for dev in [disk, *[p["path"] for p in cand["partitions"]]]:
+        r.run(["blockdev", "--setrw", dev], timeout=10)
+    res = r.run(["e2fsck", "-p", p_root], timeout=1800)
+    if res.returncode not in (0, 1):           # 1 = errors corrected
+        raise InstallError("le système de fichiers de l'installation existante est endommagé : "
+                           "faites une installation complète (vos données seraient perdues) ou demandez de l'aide")
+    run(["mount", p_root, str(target)], timeout=60)
+    run(["findmnt", "-n", "--mountpoint", str(target)], timeout=30)    # never clean a directory that is not the disk
+    if not (target / "etc/nexora").is_dir():
+        raise InstallError("ce disque ne contient pas d'installation NEXORA lisible")
+    progress(5, "Mise de côté de vos données")
+    keep = target / KEEP_DIR
+    kept = []
+    for rel in PRESERVE_PATHS:
+        if os.path.lexists(target / rel):
+            run(["mkdir", "-p", str((keep / rel).parent)], timeout=30)
+            run(["mv", "-T", str(target / rel), str(keep / rel)], timeout=120)
+            kept.append(rel)
+    progress(8, "Retrait de l'ancien système")
+    run(["find", str(target), "-mindepth", "1", "-maxdepth", "1", "!", "-name", KEEP_DIR, "!", "-name", "lost+found",
+         "-exec", "rm", "-rf", "--one-file-system", "{}", "+"], timeout=1800)
+    return kept
+
+
+def _restore_preserved(target: Path, kept: list[str], run) -> None:
+    keep = target / KEEP_DIR
+    for rel in kept:
+        run(["rm", "-rf", "--one-file-system", str(target / rel)], timeout=600)   # the fresh image's version
+        run(["mkdir", "-p", str((target / rel).parent)], timeout=30)
+        run(["mv", "-T", str(keep / rel), str(target / rel)], timeout=120)
+    run(["rm", "-rf", "--one-file-system", str(keep)], timeout=600)
 
 
 def _write_config(target: Path, root_uuid: str, esp_uuid: str, disk: str, cand: dict,

@@ -35,7 +35,8 @@ def cached(key: str, ttl: float, fn):
 
 @router.get("/health")
 def health(st: AppState = Depends(state)):
-    return {"ok": True, "mode": st.mode}
+    from ... import __version__
+    return {"ok": True, "mode": st.mode, "version": __version__}
 
 
 @router.get("/system/overview")
@@ -110,7 +111,11 @@ def install(body: dict = Body(...), p: Principal = Depends(principal), st: AppSt
     if not allowed:
         raise HTTPException(403, "permission insuffisante : déverrouillez l'administration (Y)")
     require_confirm(body)
-    if str(body.get("confirm_text", "")).strip().upper() != installer.CONFIRM_WORD:
+    upgrade = body.get("upgrade", False)
+    if not isinstance(upgrade, bool):
+        raise HTTPException(400, "upgrade invalide")
+    # Erasing needs the typed word; updating an existing installation keeps the data (simple confirmation).
+    if not upgrade and str(body.get("confirm_text", "")).strip().upper() != installer.CONFIRM_WORD:
         raise HTTPException(428, f"tapez {installer.CONFIRM_WORD} pour confirmer")
     disk, size = body.get("disk"), body.get("size")
     if not isinstance(disk, str) or not isinstance(size, int) or isinstance(size, bool):
@@ -118,10 +123,11 @@ def install(body: dict = Body(...), p: Principal = Depends(principal), st: AppSt
     keep = body.get("keep_data", False)
     if not isinstance(keep, bool):
         raise HTTPException(400, "keep_data invalide")
-    st.db.log_event("system", f"installation sur {disk} demandée", actor=p.username)
-    job = st.jobs.submit("install", f"Installation de NEXORA sur {disk}",
-                         lambda prog: st.helper.call("system.install", {"disk": disk, "size": size, "keep_data": keep},
-                                                     prog, timeout=7200))
+    what = "mise à jour de l'installation" if upgrade else "installation"
+    st.db.log_event("system", f"{what} sur {disk} demandée", actor=p.username)
+    job = st.jobs.submit("install", f"{what.capitalize()} de NEXORA sur {disk}",
+                         lambda prog: st.helper.call("system.install", {"disk": disk, "size": size, "keep_data": keep,
+                                                                        "upgrade": upgrade}, prog, timeout=7200))
     return job.to_dict()
 
 

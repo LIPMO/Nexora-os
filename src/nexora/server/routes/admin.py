@@ -83,6 +83,26 @@ def run_updates(body: dict = Body(...), p: Principal = Depends(require("admin"))
     return job.to_dict()
 
 
+@router.get("/updates/nexora")
+def nexora_update_status(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    """Is a newer NEXORA version published? (never fails: errors are returned as a message)."""
+    from ... import __version__
+    try:
+        return st.helper.call("update.self_check", {}, timeout=60)
+    except Exception as e:  # noqa: BLE001 - offline, nothing published yet...
+        return {"current": __version__, "latest": None, "available": False, "error": str(e),
+                "auto": st.settings.section("updates")["auto_nexora"]}
+
+
+@router.post("/updates/nexora")
+def nexora_update_run(body: dict = Body(...), p: Principal = Depends(require("admin")), st: AppState = Depends(state)):
+    require_confirm(body)
+    job = st.jobs.submit("update", "Mise à jour de NEXORA",
+                         lambda prog: st.helper.call("update.self_apply", {}, prog, timeout=2400), queue="packages")
+    st.db.log_event("update", "mise à jour de NEXORA lancée", actor=p.username, level="warning")
+    return job.to_dict()
+
+
 # --- remote access --------------------------------------------------------------------
 @router.get("/remote/status")
 def remote_status(p: Principal = Depends(require("read")), st: AppState = Depends(state)):

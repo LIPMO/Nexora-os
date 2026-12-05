@@ -22,7 +22,7 @@ def setup_admin(console):
 # --- console (TV) mode ----------------------------------------------------------
 def test_health_and_security_headers(console):
     r = console.get("/api/health")
-    assert r.json() == {"ok": True, "mode": "console"}
+    assert r.json()["ok"] is True and r.json()["mode"] == "console" and r.json()["version"]
     assert "default-src 'self'" in r.headers["content-security-policy"]
     assert r.headers["x-frame-options"] == "DENY"
 
@@ -331,3 +331,13 @@ def test_moonlight_apps_unpaired_host_explained(console, session):
     session.call = fake
     r = console.get("/api/moonlight/hosts/192.168.1.31/apps")
     assert r.status_code == 502 and "appairé" in r.json()["detail"]
+
+
+def test_nexora_update_status_never_fails(console, monkeypatch):
+    from nexora.update import selfupdate
+    def offline(url, timeout=30):
+        raise OSError("réseau absent")
+    monkeypatch.setattr(selfupdate, "_open", offline)
+    r = console.get("/api/updates/nexora").json()
+    assert r["available"] is False and r["current"] and "injoignable" in r["error"]
+    assert console.post("/api/updates/nexora", json={"confirm": True}).status_code in (401, 403)

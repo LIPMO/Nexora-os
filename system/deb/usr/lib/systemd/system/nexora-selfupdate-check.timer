@@ -1,0 +1,11 @@
+[Unit]
+Description=Look for a new NEXORA version (15 min after boot, then every 6 hours)
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=6h
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

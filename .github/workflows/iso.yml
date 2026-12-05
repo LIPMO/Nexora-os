@@ -27,6 +27,10 @@ jobs:
         run: scripts/build-iso.sh
       - name: Checksums
         run: scripts/checksums.sh out
+      - name: Remote update manifest (nexora-update.json, signed if the NEXORA_UPDATE_KEY secret exists)
+        env:
+          NEXORA_UPDATE_KEY: ${{ secrets.NEXORA_UPDATE_KEY }}
+        run: scripts/make-update-manifest.sh out
       - name: Size check (GitHub release assets must stay below 2 GiB)
         run: |
           size=$(stat -c %s out/nexora-os-*-amd64.iso); echo "ISO: $((size/1048576)) MiB"
@@ -39,6 +43,8 @@ jobs:
             out/*.sha256
             out/SHA256SUMS
             out/*.packages
+            out/nexora-core_*_all.deb
+            out/nexora-update.json*
           retention-days: 30
           compression-level: 0
 
@@ -79,12 +85,26 @@ jobs:
           path: out
       - name: Verify checksums
         run: cd out && sha256sum -c SHA256SUMS
-      - name: Publish release (draft, to be reviewed before publication)
+      - name: Verify the update package against its manifest
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          m = json.load(open("out/nexora-update.json"))
+          data = open("out/" + m["deb"], "rb").read()
+          assert len(data) == m["size"] and hashlib.sha256(data).hexdigest() == m["sha256"], "manifest mismatch"
+          print("update package OK:", m["version"])
+          PY
+      # Published only for a version tag, after the build and the VM tests (boot, persistence, disk
+      # installation, Secure Boot) passed. Installed consoles pick the update from the latest release.
+      - name: Publish release (ISO + remote update)
         uses: softprops/action-gh-release@v2
         with:
-          draft: true
+          draft: false
+          make_latest: true
           files: |
             out/*.iso
             out/*.sha256
             out/SHA256SUMS
+            out/nexora-core_*_all.deb
+            out/nexora-update.json*
           body_path: CHANGELOG.md

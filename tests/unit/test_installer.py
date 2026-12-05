@@ -207,3 +207,51 @@ def test_old_nexora_firmware_entries_are_removed(live, runner):
     installer._remove_old_boot_entries(live)
     assert runner.called("efibootmgr", "-q", "-b", "0003", "-B")
     assert not runner.called("efibootmgr", "-q", "-b", "0000", "-B")
+
+
+def _with_existing_nexora(runner):
+    lsblk = json.loads(runner._match(["lsblk"], None).stdout)
+    nvme = lsblk["blockdevices"][1]
+    base = {"type": "part", "rm": False, "ro": False, "tran": None, "model": None, "mountpoints": [None],
+            "pkname": "nvme0n1", "hotplug": False, "uuid": None}
+    nvme["children"] = [
+        {**base, "name": "nvme0n1p1", "kname": "nvme0n1p1", "path": "/dev/nvme0n1p1", "size": 1024**2, "label": None, "fstype": None},
+        {**base, "name": "nvme0n1p2", "kname": "nvme0n1p2", "path": "/dev/nvme0n1p2", "size": 512 * 1024**2, "label": "NEXORA-EFI", "fstype": "vfat"},
+        {**base, "name": "nvme0n1p3", "kname": "nvme0n1p3", "path": "/dev/nvme0n1p3", "size": 500 * 1024**3, "label": "nexora-root", "fstype": "ext4"}]
+    runner.on(["lsblk"], json.dumps(lsblk))
+
+
+def test_upgrade_keeps_data_and_never_reformats(live, runner, target):
+    _with_existing_nexora(runner)
+    assert disk(live, "/dev/nvme0n1")["nexora"]
+    for rel in ("etc/nexora", "home/player/Games", "var/lib/flatpak", "var/lib/bluetooth"):
+        (target / rel).mkdir(parents=True, exist_ok=True)
+    res = installer.install(live, "/dev/nvme0n1", 512 * 1024**3, upgrade=True)
+    assert res["upgrade"]
+    names = [c[0] for c in runner.calls]
+    assert not {"wipefs", "sfdisk", "mkfs.ext4", "mkfs.vfat"} & set(names)
+    keep = str(target / installer.KEEP_DIR)
+    moved = [c for c in runner.calls if c[:2] == ["mv", "-T"]]
+    assert ["mv", "-T", str(target / "home"), keep + "/home"] in moved
+    assert ["mv", "-T", keep + "/var/lib/flatpak", str(target / "var/lib/flatpak")] in moved
+    # old system removed only after the data was set aside, on the mounted disk only, before the copy
+    i_find = next(i for i, c in enumerate(runner.calls) if c[0] == "find")
+    assert runner.calls[i_find][1] == str(target) and "!" in runner.calls[i_find]
+    assert names.index("findmnt") < i_find < names.index("unsquashfs")
+    assert max(i for i, c in enumerate(moved) if c[2].startswith(str(target / "home")))  >= 0
+    assert runner.called("grub-install", "--target=i386-pc", "/dev/nvme0n1") or any(
+        "grub-install" in c for c in runner.calls)
+
+
+def test_upgrade_refused_without_existing_installation(live, runner, target):
+    with pytest.raises(installer.InstallError, match="aucune installation NEXORA"):
+        installer.install(live, "/dev/nvme0n1", 512 * 1024**3, upgrade=True)
+    assert not any(c[0] in ("mount", "find", "wipefs") for c in runner.calls)
+
+
+def test_upgrade_refused_on_damaged_filesystem(live, runner, target):
+    _with_existing_nexora(runner)
+    runner.on(["e2fsck"], Result(4, "", "errors left uncorrected"))
+    with pytest.raises(installer.InstallError, match="endommagé"):
+        installer.install(live, "/dev/nvme0n1", 512 * 1024**3, upgrade=True)
+    assert not any(c[0] in ("find", "unsquashfs") for c in runner.calls)

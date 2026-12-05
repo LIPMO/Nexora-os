@@ -43,6 +43,18 @@ def _serve(args) -> None:
     uvicorn.run(app, host=host, port=port, log_level="warning", proxy_headers=False, server_header=False, **kw)
 
 
+def _update(args) -> None:
+    from .helper.client import SocketHelperClient
+    from .paths import get_paths
+    client = SocketHelperClient(str(get_paths().helper_socket))
+    if args.target == "self":
+        res = client.call("update.self_apply", {"auto": args.auto},
+                          lambda p, m: print(f"[{p:3d}%] {m}", flush=True), timeout=2400)
+    else:
+        res = client.call("update.self_check", {}, timeout=60)
+    print(json.dumps(res, ensure_ascii=False, indent=1))
+
+
 def _helper(args) -> None:
     from .helper.server import serve
     serve(socket_path=args.socket)
@@ -137,6 +149,11 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--auto", action="store_true")
     b.add_argument("--id")
     b.set_defaults(fn=_backup)
+
+    up = sub.add_parser("update", help="mises à jour de NEXORA (check : vérifier, self : installer)")
+    up.add_argument("target", choices=["check", "self"])
+    up.add_argument("--auto", action="store_true", help="tâche planifiée : respecte le réglage et les parties en cours")
+    up.set_defaults(fn=_update)
 
     d = sub.add_parser("diskguard", help="protection des disques internes")
     d.add_argument("--apply", action="store_true")

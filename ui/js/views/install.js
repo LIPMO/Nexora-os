@@ -23,9 +23,49 @@ export default async function install({ app }) {
     ], { small: true, onBack: () => done(null) });
   });
 
+  const askMode = (d, name) => new Promise((resolve) => {
+    let entry;
+    const done = (v) => { closeModal(entry); resolve(v); };
+    entry = openModal([
+      h("h2", {}, "NEXORA est déjà installé sur ce disque"),
+      h("p", {}, `${name} contient une installation NEXORA. Vous pouvez la mettre à jour avec la version de cette clé en gardant tout, ou tout effacer pour repartir de zéro.`),
+      h("p", { class: "muted small" }, "Mise à jour : jeux, sauvegardes, applications Flathub (Steam…), réglages, comptes, Wi-Fi et manettes Bluetooth sont conservés. Les applications installées depuis les dépôts Debian sont à réinstaller."),
+      h("div", { class: "btn-row" },
+        btn("Annuler", () => done(null)),
+        btn("Tout effacer et réinstaller", () => done("erase"), { kind: "danger", ico: "trash" }),
+        btn("Mettre à jour (garder tout)", () => done("upgrade"), { kind: "primary", ico: "update", def: true })),
+    ], { small: true, onBack: () => done(null) });
+  });
+
+  async function run(d, name, payload, title, intro) {
+    busy = true;
+    const prog = progressBlock();
+    el.innerHTML = "";
+    el.append(h("h1", {}, title), h("p", {}, intro), prog.el);
+    try {
+      await trackJob(await api.post("/api/system/install", { disk: d.path, size: d.size, confirm: true, ...payload }), prog.update);
+      finished(d, name, payload.upgrade);
+    } catch (e) {
+      busy = false;
+      errorToast(e, title);
+      el.append(h("p", { class: "bad" }, `L'opération a échoué : ${e.message}. ${payload.upgrade ? "Vos données sont restées sur le disque ; " : "Le disque peut être incomplet ; "}NEXORA reste utilisable depuis la clé.`),
+        h("div", { class: "btn-row" }, btn("Retour", () => draw(), { ico: "back", def: true })));
+      focusFirst(el);
+    }
+  }
+
   async function choose(d) {
     if (busy) return;
     const name = `${d.model || d.path} (${fmtBytes(d.size)})`;
+    if (d.nexora) {
+      const mode = await askMode(d, name);
+      if (mode === null) return;
+      if (mode === "upgrade") {
+        if (!(await confirmDialog("Mettre à jour NEXORA", `Remplacer le système NEXORA de ${d.path} par la version de cette clé, en gardant vos données ? Une coupure de courant pendant l'opération peut rendre le disque non démarrable (les données restent récupérables).`, { ok: "Mettre à jour" }))) return;
+        return run(d, name, { upgrade: true, keep_data: false }, "Mise à jour en cours",
+          `Mise à jour de NEXORA sur ${d.path} — ${name}. Comptez de 5 à 15 minutes. N'éteignez pas l'ordinateur et ne retirez pas la clé.`);
+      }
+    }
     const risks = d.warnings.length ? ` Attention : ${d.warnings.join(" ; ")}.` : "";
     if (!(await confirmDialog("Effacer ce disque ?", `TOUT le contenu du disque ${d.path} — ${name} — sera définitivement effacé, puis NEXORA y sera installé.${risks}`,
       { ok: "Continuer", danger: true }))) return;
@@ -35,28 +75,14 @@ export default async function install({ app }) {
       { maxLength: 12, hint: `Disque choisi : ${name}. Cette action est irréversible.` });
     if (word === null) return;
     if (word.trim().toUpperCase() !== status.confirm_word) return toast("Installation annulée", "Le mot de confirmation ne correspond pas.", "warning");
-    busy = true;
-    const prog = progressBlock();
-    el.innerHTML = "";
-    el.append(h("h1", {}, "Installation en cours"),
-      h("p", {}, `Installation de NEXORA sur ${d.path} — ${name}. Comptez de 5 à 20 minutes selon le disque. N'éteignez pas l'ordinateur et ne retirez pas la clé.`),
-      prog.el);
-    try {
-      await trackJob(await api.post("/api/system/install", { disk: d.path, size: d.size, keep_data: keep, confirm: true, confirm_text: word }), prog.update);
-      finished(d, name);
-    } catch (e) {
-      busy = false;
-      errorToast(e, "Installation");
-      el.append(h("p", { class: "bad" }, `L'installation a échoué : ${e.message}. Le disque peut être incomplet ; NEXORA reste utilisable depuis la clé.`),
-        h("div", { class: "btn-row" }, btn("Retour", () => draw(), { ico: "back", def: true })));
-      focusFirst(el);
-    }
+    return run(d, name, { keep_data: keep, confirm_text: word }, "Installation en cours",
+      `Installation de NEXORA sur ${d.path} — ${name}. Comptez de 5 à 20 minutes selon le disque. N'éteignez pas l'ordinateur et ne retirez pas la clé.`);
   }
 
-  function finished(d, name) {
+  function finished(d, name, upgrade = false) {
     el.innerHTML = "";
-    el.append(h("h1", {}, "Installation terminée ✓"),
-      h("p", {}, `NEXORA est installé sur ${d.path} — ${name}.`),
+    el.append(h("h1", {}, upgrade ? "Mise à jour terminée ✓" : "Installation terminée ✓"),
+      h("p", {}, upgrade ? `NEXORA est à jour sur ${d.path} — ${name}, avec vos données.` : `NEXORA est installé sur ${d.path} — ${name}.`),
       h("ol", {},
         h("li", {}, "Éteignez l'ordinateur et retirez la clé USB."),
         h("li", {}, "Rallumez : NEXORA démarre depuis le disque. Sinon, choisissez le disque (ou « NEXORA OS ») dans le menu de démarrage du PC (F12, F11, F8 ou Échap)."),
@@ -98,6 +124,7 @@ export default async function install({ app }) {
           h("div", { class: "t" }, `${d.model || d.path} — ${fmtBytes(d.size)}`),
           h("div", { class: "s" }, `${d.path} · ${d.transport || "?"} · ${parts}`),
           d.reasons.length ? h("div", { class: "s bad" }, `Impossible : ${d.reasons.join(" ; ")}`) : null,
+          d.nexora ? h("div", { class: "s ok" }, "NEXORA déjà installé : mise à jour possible en gardant vos données") : null,
           d.warnings.length ? h("div", { class: "s warn" }, d.warnings.join(" · ")) : null),
         h("span", {}, roleTag, " ", d.eligible ? tag("Choisir", "ok") : tag("Non disponible", "bad"))));
     }

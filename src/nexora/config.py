@@ -38,6 +38,8 @@ DEFAULTS: dict[str, Any] = {
     "server": {"admin_enabled": True, "admin_port": 8443, "lan_only": True},
     "remote": {"ssh": False, "vnc": False, "vnc_allow_control": False},
     "backup": {"auto": True, "keep": 8},
+    # NEXORA itself: install new validated versions automatically (when no game is running).
+    "updates": {"auto_nexora": True},
     "performance": {"profile": "auto"},
     "controller": {
         "swap_ab": False,
@@ -97,6 +99,8 @@ def validate(s: dict) -> dict:
     dz = s["controller"]["deadzone"]
     if not isinstance(dz, (int, float)) or not (0.05 <= dz <= 0.9):
         raise SettingsError("zone morte invalide")
+    if not isinstance(s["updates"]["auto_nexora"], bool):
+        raise SettingsError("réglage de mise à jour invalide")
     tv = s["tv"]
     if not isinstance(tv["scale"], int) or tv["scale"] not in TV_SCALES:
         raise SettingsError("taille d'interface invalide")

@@ -1,0 +1,14 @@
+[Unit]
+Description=NEXORA automatic update (new validated versions of NEXORA itself)
+After=network-online.target nexora-helper.socket
+Wants=network-online.target
+Requires=nexora-helper.socket
+# Live session with persistence, or NEXORA installed on a disk (otherwise nothing survives a reboot).
+ConditionPathExists=|/run/live/persistence
+ConditionPathExists=|/etc/nexora/installed
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/usr/bin/nexora update self --auto

@@ -320,9 +320,32 @@ P.backups = async (root) => {
 };
 
 P.updates = async (root) => {
-  const pf = await get("/api/updates/preflight");
+  const [pf, nx] = await Promise.all([get("/api/updates/preflight"), get("/api/updates/nexora")]);
   const out = h("div", {});
+  const waitNewVersion = async (from) => {
+    for (let i = 0; i < 120; i++) {
+      await new Promise(r => setTimeout(r, 3000));
+      try { const hh = await get("/api/health"); if (hh.version && hh.version !== from) return hh.version; } catch { /* restarting */ }
+    }
+    return null;
+  };
   root.append(
+    h("div", { class: "card" },
+      h("b", {}, "NEXORA"),
+      h("p", {}, nx.available ? `Nouvelle version disponible : ${nx.latest} (installée : ${nx.current}).` : `Version ${nx.current}${nx.latest ? " — à jour." : "."}`),
+      nx.error ? h("p", { class: "muted small" }, `Vérification impossible : ${nx.error}`) : null,
+      nx.available && nx.notes && nx.notes.length ? h("ul", { class: "small" }, ...nx.notes.slice(0, 15).map(n => h("li", {}, n))) : null,
+      h("label", { class: "small" }, h("input", { type: "checkbox", checked: nx.auto !== false, onchange: async (e) => {
+        try { await api("PATCH", "/api/settings", { updates: { auto_nexora: e.target.checked } }); toast("Réglage enregistré"); } catch (err) { fail(err); }
+      } }), " Installer automatiquement les nouvelles versions de NEXORA (quand aucun jeu n'est lancé, après sauvegarde)"),
+      nx.available ? h("div", { class: "btns" }, btn(`Installer NEXORA ${nx.latest}`, async () => {
+        if (!(await confirmBox("Mettre à jour NEXORA", `Installer la version ${nx.latest} sur la console ? Une sauvegarde est faite avant ; l'interface redémarre d'elle-même.`, "Mettre à jour"))) return;
+        try { const j = await post("/api/updates/nexora", { confirm: true }); toast("Mise à jour de NEXORA", "Téléchargement et installation en cours…"); try { await trackJob(j, () => {}); } catch { /* API restart */ } }
+        catch (e) { return fail(e); }
+        const v = await waitNewVersion(nx.current);
+        if (v) { toast("NEXORA mis à jour", `Version ${v}`); render(); } else toast("Mise à jour", "Toujours en cours ou interrompue : consultez les journaux.");
+      }, "primary")) : null),
+    h("h3", {}, "Système (Debian, pilotes, applications)"),
     h("div", { class: `notice ${pf.ok ? "ok" : ""}` }, pf.ok ? "Prêt pour une mise à jour." : h("div", {}, "Mise à jour impossible pour l'instant :", h("ul", {}, ...pf.problems.map(p => h("li", {}, p))))),
     h("p", { class: "muted" }, `Espace libre : ${fmtBytes(pf.free)} · persistance ${pf.persistence ? "active" : "inactive"}. Procédure : signatures des dépôts vérifiées, sauvegarde automatique, installation, contrôle, réparation si nécessaire.`),
     h("div", { class: "btns" },

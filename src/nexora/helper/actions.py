@@ -17,6 +17,7 @@ from ..store import operations as store_ops
 from ..store.catalog import Catalog
 from ..system import bluetooth, disks, installer, persistence, remote, services
 from ..update import manager as update
+from ..update import selfupdate
 
 Progress = Callable[[int, str], None]
 ACTIONS: dict[str, Callable[..., Any]] = {}
@@ -226,7 +227,7 @@ def _install(ctx, p, progress):
     extra = installer.SELFTEST_ARGS if "nexora.selftest=install" in installer._cmdline(ctx).split() else ""
     try:
         return installer.install(ctx, _str(p, "disk", max_len=64), size, _bool(p, "keep_data", False),
-                                 progress, extra_cmdline=extra)
+                                 progress, extra_cmdline=extra, upgrade=_bool(p, "upgrade", False))
     except installer.InstallError as e:
         raise ActionError(str(e)) from e
 
@@ -340,6 +341,37 @@ def _up_run(ctx, p, progress):
     def do_backup():
         return backup.create(ctx, "pre-update", None, _installed_apps(ctx))
     return update.run(ctx, do_backup, progress)
+
+
+def _game_running(ctx) -> bool:
+    try:
+        from ..session.agent import SessionClient
+        return bool(SessionClient(str(ctx.paths.session_socket)).call("status", timeout=3).get("running"))
+    except Exception:  # noqa: BLE001 - no graphical session: nothing is running
+        return False
+
+
+@action("update.self_check")
+def _self_check(ctx, p, progress):
+    info = selfupdate.check(ctx)
+    info.pop("manifest", None)
+    return {**info, "auto": ctx.settings.section("updates")["auto_nexora"]}
+
+
+@action("update.self_apply", heavy=True)
+def _self_apply(ctx, p, progress):
+    auto = bool(p.get("auto"))
+    if auto and not ctx.settings.section("updates")["auto_nexora"]:
+        return {"installed": False, "message": "mises à jour automatiques de NEXORA désactivées"}
+    running = _game_running(ctx)
+    if auto and running:
+        return {"installed": False, "message": "un jeu est en cours : nouvel essai plus tard"}
+
+    def do_backup():
+        return backup.create(ctx, "pre-update", None, _installed_apps(ctx))
+    res = selfupdate.apply(ctx, do_backup, progress, running_game=running)
+    res.pop("manifest", None)
+    return res
 
 
 def dispatch(ctx: HelperContext, name: str, params: dict, progress: Progress) -> Any:

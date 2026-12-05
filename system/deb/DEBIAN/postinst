@@ -10,11 +10,13 @@ if [ "$1" = "configure" ]; then
     adduser nexora nexora-media >/dev/null 2>&1 || true
     systemd-tmpfiles --create nexora.conf >/dev/null 2>&1 || true
     if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi
-    for u in nexora-firstboot.service nexora-diskguard.service nexora-helper.socket nexora-api.service nexora-admin.service nexora-backup.timer nexora-selftest.service; do
+    for u in nexora-firstboot.service nexora-diskguard.service nexora-helper.socket nexora-api.service nexora-admin.service nexora-backup.timer nexora-selfupdate-check.timer nexora-selftest.service; do
         deb-systemd-helper enable "$u" >/dev/null 2>&1 || systemctl enable "$u" >/dev/null 2>&1 || true
     done
     if [ -d /run/systemd/system ]; then
         systemctl try-restart nexora-api.service nexora-admin.service >/dev/null 2>&1 || true
+        systemctl start nexora-selfupdate-check.timer nexora-backup.timer >/dev/null 2>&1 || true
+        sysctl --system >/dev/null 2>&1 || true
     fi
 fi
 exit 0
