@@ -1,6 +1,7 @@
 """Moonlight (Sunshine / GameStream) host management and diagnostics."""
 from __future__ import annotations
 
+import csv
 import ipaddress
 import re
 import secrets
@@ -45,19 +46,44 @@ def pair_argv(address: str, pin: str) -> list[str]:
 
 
 def list_argv(address: str) -> list[str]:
-    return [*base_cmd(), "list", check_address(address), "--csv"]
+    # Plain output (one name per line): "--csv" also resolves every cover image, which can stall for
+    # a long time, and breaks on names containing commas.
+    return [*base_cmd(), "list", check_address(address)]
+
+
+CSV_HEADER = "name, id"
+NOISE = ("establishing connection", "loading app list")
 
 
 def parse_app_list(output: str) -> list[str]:
+    """App names from ``moonlight list`` (plain, or CSV from older NEXORA versions)."""
+    lines = [l.rstrip("\r") for l in output.splitlines()]
+    if lines and lines[0].strip().lower().startswith(CSV_HEADER):
+        return [row[0].strip() for row in csv.reader(lines[1:], skipinitialspace=True) if row and row[0].strip()]
     apps = []
-    for i, line in enumerate(output.splitlines()):
-        line = line.strip()
-        if not line or (i == 0 and line.lower().startswith("name")):
-            continue
-        name = line.split(",")[0].strip().strip('"')
-        if name:
+    for line in lines:
+        name = line.strip()
+        if name and not name.lower().startswith(NOISE) and name not in apps:
             apps.append(name)
     return apps
+
+
+def explain_list_error(res: dict) -> tuple[str, bool | None]:
+    """French message for a failed ``moonlight list``, and the pairing state it reveals (None: unknown)."""
+    out = f"{res.get('stderr', '')}\n{res.get('stdout', '')}"
+    low = out.lower()
+    if "has not been paired" in low:
+        return ("ce PC n'est pas encore appairé avec NEXORA : choisissez « Appairer », saisissez le code "
+                "dans Sunshine (onglet PIN) puis réessayez", False)
+    if "failed to connect" in low:
+        return ("PC introuvable : vérifiez qu'il est allumé, que Sunshine (ou Moonshine) est lancé et "
+                "autorisé dans le pare-feu, puis lancez le Diagnostic", None)
+    if res.get("returncode") == 124:
+        return ("le PC ne répond pas à temps : vérifiez Sunshine sur le PC et lancez le Diagnostic", None)
+    if "not installed" in low or "no such ref" in low or "app/com.moonlight_stream" in low:
+        return ("Moonlight n'est pas installé : installez-le depuis le Store", None)
+    last = [l.strip() for l in out.splitlines() if l.strip()][-1:]
+    return ("liste des applications impossible" + (f" : {last[0][:200]}" if last else ""), None)
 
 
 def stream_spec(address: str, app: str, opts: dict) -> dict:

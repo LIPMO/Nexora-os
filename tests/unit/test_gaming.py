@@ -130,3 +130,22 @@ def test_fast_save_keys_added_to_existing_config_without_overwriting(paths, roms
     assert text.count("autosave_interval") == 1 and 'autosave_interval = "10"' in text
     launch.write_retroarch_config(paths, systems)
     assert cfg.read_text() == text                                                   # idempotent
+
+
+def test_moonlight_app_list_plain_and_csv():
+    assert moonlight.list_argv("192.168.1.30")[-1] == "192.168.1.30"          # no --csv (cover lookups stall)
+    assert moonlight.parse_app_list("Desktop\nSteam Big Picture\nJeux, vidéos & co\n") == \
+        ["Desktop", "Steam Big Picture", "Jeux, vidéos & co"]
+    csv_out = 'Name, ID, HDR Support, App Collection Game, Hidden, Direct Launch, Boxart URL\n' \
+              '"Desktop",1,false,false,false,false,"file:///x"\n"Jeux, vidéos",2,true,false,false,false,""\n'
+    assert moonlight.parse_app_list(csv_out) == ["Desktop", "Jeux, vidéos"]
+
+
+def test_moonlight_list_errors_are_explained():
+    msg, paired = moonlight.explain_list_error({"returncode": 255, "stdout": "", "stderr":
+        "Computer GAMING-PC has not been paired. Please open Moonlight to pair before retrieving games list."})
+    assert "appairé" in msg and paired is False
+    msg, paired = moonlight.explain_list_error({"returncode": 255, "stdout": "", "stderr": "Failed to connect to 10.0.0.5"})
+    assert "introuvable" in msg and paired is None
+    assert "Store" in moonlight.explain_list_error({"returncode": 1, "stdout": "",
+        "stderr": "error: app/com.moonlight_stream.Moonlight/x86_64/master not installed"})[0]

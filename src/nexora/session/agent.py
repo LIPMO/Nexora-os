@@ -139,7 +139,7 @@ class Agent:
         env = dict(os.environ)
         env.setdefault("DISPLAY", ":0")
         try:
-            r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, env=env)
+            r = subprocess.run(argv, capture_output=True, text=True, timeout=min(timeout, 90), env=env)
             return {"returncode": r.returncode, "stdout": r.stdout[-8000:], "stderr": r.stderr[-4000:]}
         except subprocess.TimeoutExpired:
             return {"returncode": 124, "stdout": "", "stderr": "délai dépassé"}

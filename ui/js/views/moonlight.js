@@ -48,7 +48,7 @@ export default async function moonlight({ app }) {
 
   const openHost = async (host) => {
     let entry;
-    const body = h("div", {}, h("p", { class: "muted" }, h("span", { class: "spinner" }), "  Récupération des applications…"));
+    const body = h("div", {}, h("p", { class: "muted" }, h("span", { class: "spinner" }), "  Récupération des applications (jusqu'à 30 s si le PC sort de veille)…"));
     entry = openModal([h("h2", {}, host.name), h("div", { class: "tabs" }, tag(host.address, "info"), tag(host.paired ? "Appairé" : "Non appairé", host.paired ? "ok" : "warn")), body,
       h("div", { class: "btn-row" },
         btn("Appairer", () => { closeModal(entry); pair(host); }, { ico: "link", def: !host.paired }),
@@ -68,7 +68,9 @@ export default async function moonlight({ app }) {
       (await import("../focus.js")).focusFirst(entry.modal);
     } catch (e) {
       body.innerHTML = "";
-      body.append(h("p", { class: "muted" }, `${e.message}. Appairez d'abord l'hôte ou lancez le diagnostic.`));
+      body.append(h("p", { class: "bad" }, `${e.message.charAt(0).toUpperCase()}${e.message.slice(1)}.`),
+        h("div", { class: "btn-row" }, btn("Réessayer", () => { closeModal(entry); openHost(host); }, { ico: "restart", def: true })));
+      (await import("../focus.js")).focusFirst(entry.modal);
     }
   };
 

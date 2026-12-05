@@ -273,12 +273,22 @@ def ml_pair(address: str, p: Principal = Depends(require("play")), st: AppState 
 @router.get("/moonlight/hosts/{address}/apps")
 def ml_apps(address: str, p: Principal = Depends(require("read")), st: AppState = Depends(state)):
     try:
-        res = st.session.call("capture", timeout=40, spec={"argv": moonlight.list_argv(address)})
+        # Moonlight itself searches the PC for up to 30 s before giving up.
+        res = st.session.call("capture", timeout=100, spec={"argv": moonlight.list_argv(address)})
     except (RuntimeError, moonlight.MoonlightError) as e:
         raise HTTPException(409, str(e)) from e
+    apps = moonlight.parse_app_list(res["stdout"]) if res["returncode"] == 0 else []
+    paired = True if res["returncode"] == 0 else None
     if res["returncode"] != 0:
-        raise HTTPException(502, "hôte injoignable ou non appairé")
-    return {"apps": moonlight.parse_app_list(res["stdout"])}
+        message, paired = moonlight.explain_list_error(res)
+    if paired is not None and any(h["address"] == address and h.get("paired") != paired for h in _hosts(st)):
+        st.settings.update({"moonlight": {"hosts": [{**h, "paired": paired} if h["address"] == address else h
+                                                   for h in _hosts(st)]}})
+    if res["returncode"] != 0:
+        raise HTTPException(502, message)
+    if not apps:
+        raise HTTPException(502, "le PC n'a renvoyé aucune application : ajoutez-en dans Sunshine (onglet Applications)")
+    return {"apps": apps}
 
 
 @router.post("/moonlight/hosts/{address}/stream")

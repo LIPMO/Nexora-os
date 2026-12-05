@@ -319,3 +319,15 @@ def test_tv_settings_are_personal(console):
     setup_admin(console)
     r = console.patch("/api/settings", json={"tv": {"scale": 135, "overscan": 2, "screensaver_min": 20}})
     assert r.status_code == 200 and r.json()["settings"]["tv"]["overscan"] == 2
+
+
+def test_moonlight_apps_unpaired_host_explained(console, session):
+    console.post("/api/moonlight/hosts", json={"address": "192.168.1.31", "name": "PC"})
+    real = session.call
+    def fake(op, timeout=30, **kw):
+        if op == "capture":
+            return {"returncode": 255, "stdout": "", "stderr": "Computer PC has not been paired. Please open Moonlight"}
+        return real(op, timeout, **kw)
+    session.call = fake
+    r = console.get("/api/moonlight/hosts/192.168.1.31/apps")
+    assert r.status_code == 502 and "appairé" in r.json()["detail"]
