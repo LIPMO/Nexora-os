@@ -41,6 +41,10 @@ NEXORA OS est un système **Live USB de jeu** pour PC modestes, basé sur Debian
 
 ![Démarrage en VM](docs/screenshots/vm-boot-setup-wizard.png)
 
+*NEXORA installé sur un disque, démarré en UEFI avec Secure Boot actif (VM QEMU/OVMF) :*
+
+![Disque installé, UEFI + Secure Boot](docs/screenshots/vm-installed-uefi-secureboot.png)
+
 ## Matériel cible
 
 Processeur Intel 64 bits, **8 Go de RAM**, **NVIDIA GeForce GT 710** (pilote libre nouveau, voir [docs/HARDWARE.md](docs/HARDWARE.md)), manette Xbox, clé USB de 16 Go ou plus.
