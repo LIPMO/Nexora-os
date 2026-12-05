@@ -63,6 +63,7 @@ Généré par `scripts/gen-api-doc.py` à partir du code. Toutes les routes sont
 |---|---|---|---|
 | GET | `/api/games/library` | `read` |  |
 | GET | `/api/games/recent` | `read` |  |
+| GET | `/api/games/stats` | `read` |  |
 | POST | `/api/games/{gid}/launch` | `play` |  |
 | POST | `/api/games/{gid}/favorite` | `play` |  |
 | DELETE | `/api/games/{gid}` | `admin` |  |
@@ -91,6 +92,10 @@ Généré par `scripts/gen-api-doc.py` à partir du code. Toutes les routes sont
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
+| GET | `/api/network/bluetooth` | `read` |  |
+| POST | `/api/network/bluetooth/power` | `network.manage` |  |
+| POST | `/api/network/bluetooth/scan` | `network.manage` |  |
+| POST | `/api/network/bluetooth/devices/{mac}/{op}` | `network.manage` |  |
 | GET | `/api/network/status` | `read` |  |
 | GET | `/api/network/wifi` | `read` |  |
 | POST | `/api/network/wifi/connect` | `network.manage` |  |

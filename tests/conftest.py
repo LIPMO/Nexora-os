@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -98,14 +99,17 @@ class FakeSession:
     def __init__(self):
         self.calls: list[tuple[str, dict]] = []
         self.running = None
+        self.finished: list[dict] = []
 
     def call(self, op, timeout=30, **kw):
         self.calls.append((op, kw))
         if op == "launch":
-            self.running = {"title": kw["spec"]["title"], "pid": 1234}
+            spec = kw["spec"]
+            self.running = {"title": spec["title"], "pid": 1234, "item_id": spec.get("item_id"),
+                            "kind": spec.get("kind"), "started": time.time()}
             return self.running
         if op == "status":
-            return {"running": self.running, "last_exit": None, "guide_events": 0}
+            return {"running": self.running, "last_exit": None, "guide_events": 0, "finished": list(self.finished)}
         if op == "stop":
             was = self.running is not None
             self.running = None

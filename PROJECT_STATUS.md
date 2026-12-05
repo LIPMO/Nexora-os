@@ -33,9 +33,10 @@ Non commencée · En développement · Implémentée · Testée (automatiquement
 | Interface | Assistant de premier démarrage | Testée (Playwright, VM) |
 | Interface | Personnalisation : accent, fonds d'écran, tuiles, animations | Testée (API et Playwright) |
 | Jeux | Bibliothèque, 17 systèmes, import, favoris, récents, BIOS vérifiés par MD5 | Testée (unitaires et API) |
+| Jeux | Temps de jeu par jeu, statistiques 7 jours, Continuer à jouer, Jeu au hasard | Testée (unitaires, API et Playwright) ; mesure réelle des sessions en attente de test physique |
 | Jeux | Lancement RetroArch et émulateurs autonomes (liste blanche) | Implémentée — En attente de test physique |
 | Jeux | Cœurs inclus : NES, SNES, GB/GBC, GBA, Mega Drive | Implémentée — En attente de test physique (FPS non mesurés) |
-| Store | Catalogue de 41 applications, recherche, catégories, dépendances | Testée (unitaires et API) |
+| Store | Catalogue de 179 applications (Debian et Flathub vérifié), 12 catégories, À la une, recherche, dépendances | Testée (unitaires, API et Playwright) |
 | Store | Installation, désinstallation et mise à jour apt et Flatpak avec progression et historique | Implémentée (logique testée avec commandes simulées) — En attente de test réel en VM avec réseau |
 | Cloud | Xbox Cloud Gaming, GeForce NOW (Chromium, profils séparés) | Implémentée — En attente de test physique |
 | Cloud | Steam Big Picture, Steam Link (Flatpak) | Implémentée — En attente de test physique |
@@ -43,6 +44,7 @@ Non commencée · En développement · Implémentée · Testée (automatiquement
 | Serveur | API locale et dashboard web responsive en HTTPS | Testée (Playwright et VM : HTTPS joignable depuis l'hôte) |
 | Distant | Terminal SSH (désactivé par défaut, réseau local, fail2ban) | Implémentée — désactivation par défaut testée en VM |
 | Distant | Partage d'écran x11vnc et noVNC, contrôle soumis à acceptation sur la TV | Implémentée (flux d'approbation testé via l'API) — En attente de test réel |
+| Réseau | Appairage Bluetooth (manettes, casques) depuis l'interface | Implémentée (testée avec bluetoothctl simulé) — En attente de test physique |
 | Réseau | Ethernet, Wi-Fi (secret jamais sur la ligne de commande), DNS, diagnostic | Testée (unitaires) ; Ethernet fonctionnel en VM — Wi-Fi en attente de test physique |
 | Admin | Panneau d'administration TV et dashboard : services, disques, journaux, comptes | Testée (Playwright) |
 | Sauvegardes | Automatiques et manuelles, SHA-256, restauration sûre, conservation de la dernière sauvegarde valide, export | Testée (unitaires et API) |
@@ -72,5 +74,5 @@ Voir `out/vm-test/summary.txt` après `scripts/test-vm.sh`.
 1. Tests sur matériel physique (voir [docs/TESTING.md](docs/TESTING.md)) : GT 710, manettes, Wi-Fi, clé réelle, coupure de courant.
 2. Test VM de la clé Live elle-même en UEFI + Secure Boot (le disque installé l'est déjà).
 3. Test réel d'installation Store dans la VM (réseau), Moonlight avec un hôte Sunshine.
-4. Appairage Bluetooth des manettes depuis l'interface (aujourd'hui par SSH).
+4. Test physique de l'appairage Bluetooth (manette Xbox Series, casque).
 5. Traduction anglaise complète, persistance chiffrée (LUKS) en option.

@@ -12,6 +12,9 @@ Format inspiré de *Keep a Changelog* ; versions selon *Semantic Versioning*.
   - démarrage UEFI (Secure Boot, chaîne signée Debian) et BIOS, entrée « graphismes sans échec ».
 - Test VM `install` : installation, puis démarrage du disque en BIOS et en UEFI avec Secure Boot.
 - Construction sous Windows (WSL2) documentée ; fins de ligne LF imposées par `.gitattributes`.
+- **Store élargi** : 179 applications (41 auparavant), 12 catégories, onglet « À la une », badge « Éditeur vérifié » (Flathub), licence et taille affichées, recherche multi-mots insensible aux accents.
+- **Appairage Bluetooth** dans *Paramètres → Bluetooth* : activation, recherche, appairage (agent sans PIN), connexion, oubli ; actions typées du helper root sur adresses MAC validées.
+- **Temps de jeu** : sessions mesurées par l'agent de session, totaux par jeu conservés sans limite, statistiques du jour, de la semaine et totales, « Continuer à jouer » sur l'accueil, « Jeu au hasard ».
 
 ### Modifié
 - Le disk guard considère le disque de `/` comme disque système sur une installation.

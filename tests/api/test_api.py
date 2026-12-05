@@ -299,3 +299,17 @@ def test_bluetooth_endpoints(console):
     assert r.status_code == 200 and "devices" in r.json()
     assert console.post("/api/network/bluetooth/devices/AA:BB:CC:DD:EE:FF/format").status_code == 404
     assert console.post("/api/network/bluetooth/devices/not-a-mac/pair").status_code >= 400
+
+
+def test_play_time_stats(console, session):
+    assert console.post("/api/cloud/xbox/launch").status_code == 200
+    started = session.running["started"]
+    stats = console.get("/api/games/stats").json()
+    assert stats["games"][0]["item_id"] == "xbox" and stats["games"][0]["running"]
+    session.running = None
+    session.finished.append({"item_id": "xbox", "kind": "cloud", "title": "Xbox Cloud Gaming",
+                             "started": started, "ended": started + 900})
+    console.get("/api/session/status")
+    stats = console.get("/api/games/stats").json()
+    assert stats["total_seconds"] == 900 and stats["sessions"] == 1
+    assert console.get("/api/games/recent").json()["recent"][0]["play_seconds"] == 900

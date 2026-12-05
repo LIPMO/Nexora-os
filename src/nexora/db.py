@@ -54,7 +54,17 @@ CREATE TABLE IF NOT EXISTS play_history (
     ts REAL NOT NULL,
     item_id TEXT NOT NULL,
     kind TEXT NOT NULL,
-    title TEXT NOT NULL
+    title TEXT NOT NULL,
+    duration REAL,
+    ended REAL
+);
+CREATE TABLE IF NOT EXISTS play_time (
+    item_id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    total REAL NOT NULL DEFAULT 0,
+    sessions INTEGER NOT NULL DEFAULT 0,
+    last REAL
 );
 CREATE TABLE IF NOT EXISTS favorites (
     item_id TEXT PRIMARY KEY,
@@ -94,6 +104,14 @@ class Database:
             self._conn.execute("PRAGMA journal_mode=WAL")
             self._conn.execute("PRAGMA synchronous=NORMAL")
         self._conn.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Additive migrations for databases created by older versions."""
+        cols = {r[1] for r in self._conn.execute("PRAGMA table_info(play_history)")}
+        for col in ("duration", "ended"):
+            if col not in cols:
+                self._conn.execute(f"ALTER TABLE play_history ADD COLUMN {col} REAL")
 
     def execute(self, sql: str, params: Iterable[Any] = ()) -> sqlite3.Cursor:
         with self._lock:

@@ -1,4 +1,4 @@
-import { api, fmtBytes } from "../api.js";
+import { api, fmtBytes, fmtDate, fmtDuration } from "../api.js";
 import { icon } from "../icons.js";
 import { btn, closeModal, confirmDialog, errorToast, h, openModal, tag, toast } from "../ui.js";
 
@@ -20,9 +20,28 @@ function howToAdd(lib) {
     ));
 }
 
+function playtimePanel(stats) {
+  if (!stats || !stats.games.length) return null;
+  const max = Math.max(60, ...stats.days.map(d => d.seconds));
+  const dayName = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short" });
+  return h("div", { class: "panel playtime" },
+    h("div", {},
+      h("h3", {}, "Temps de jeu"),
+      h("div", { class: "nums" },
+        h("div", { class: "num" }, h("b", {}, fmtDuration(stats.today_seconds)), h("span", {}, "aujourd'hui")),
+        h("div", { class: "num" }, h("b", {}, fmtDuration(stats.week_seconds)), h("span", {}, "7 derniers jours")),
+        h("div", { class: "num" }, h("b", {}, fmtDuration(stats.total_seconds)), h("span", {}, `au total · ${stats.sessions} parties`)))),
+    h("div", { class: "week", title: "7 derniers jours" }, ...stats.days.map(d => h("div", { class: "day" },
+      h("div", { class: "bar", style: { height: `${Math.round((d.seconds / max) * 100)}%` }, title: fmtDuration(d.seconds) }),
+      h("small", {}, dayName(d.date))))),
+    h("ul", { class: "top-played" }, ...stats.games.slice(0, 5).map(g => h("li", {},
+      h("span", {}, `${g.running ? "▶ " : ""}${g.title}`), h("span", {}, fmtDuration(g.total))))));
+}
+
 export default async function games({ app, params }) {
   const lib = await library(!params.system);
   if (params.system) return systemView(app, lib, params.system);
+  const stats = await api.get("/api/games/stats").catch(() => null);
   const withGames = lib.systems.filter(s => s.count > 0);
   const others = lib.systems.filter(s => s.count === 0);
   const card = (s) => h("div", { class: "card sys-card", focus: true, onclick: () => app.go("games", { system: s.id }) },
@@ -37,6 +56,13 @@ export default async function games({ app, params }) {
     h("div", { class: "crumb" }, "Bibliothèque"),
     h("h1", {}, "Jeux"),
     h("p", { class: "muted" }, `${lib.total} jeux · ${fmtBytes(lib.usage.roms_bytes)} utilisés · ${fmtBytes(lib.usage.free_bytes)} libres`),
+    lib.total > 1 ? h("div", { class: "btn-row" }, btn("Jeu au hasard", () => {
+      const all = withGames.flatMap(sys => sys.ready ? sys.games.map(g => [sys, g]) : []);
+      if (!all.length) return toast("Aucun jeu prêt", "Installez l'émulateur d'un système depuis le Store.");
+      const [sys, g] = all[Math.floor(Math.random() * all.length)];
+      gameDialog(app, sys, g);
+    }, { ico: "play" })) : null,
+    playtimePanel(stats),
     withGames.length ? [h("h2", {}, "Mes systèmes"), h("div", { class: "grid c4" }, ...withGames.map(card))]
       : h("div", { class: "empty" }, h("div", { html: icon("games") }), h("h2", {}, "Votre bibliothèque est vide"), h("p", {}, "Ajoutez des jeux pour commencer.")),
     h("h2", {}, "Tous les systèmes"),
@@ -105,7 +131,9 @@ function gameDialog(app, s, g) {
   entry = openModal([
     h("div", { class: "crumb" }, s.name),
     h("h2", {}, g.title),
-    h("dl", { class: "kv" }, h("dt", {}, "Fichier"), h("dd", {}, g.file), h("dt", {}, "Taille"), h("dd", {}, fmtBytes(g.size))),
+    h("dl", { class: "kv" }, h("dt", {}, "Fichier"), h("dd", {}, g.file), h("dt", {}, "Taille"), h("dd", {}, fmtBytes(g.size)),
+      h("dt", {}, "Temps de jeu"), h("dd", {}, g.play_seconds >= 60 ? fmtDuration(g.play_seconds) : "Jamais joué"),
+      g.last_played ? [h("dt", {}, "Dernière partie"), h("dd", {}, fmtDate(g.last_played))] : null),
     h("div", { class: "btn-row" },
       btn("Jouer", () => launch(null), { kind: "primary", ico: "play", def: true }),
       ...(s.emulators.length > 1 ? s.emulators.map((e, i) => e.available ? btn(`Avec ${e.core ? e.core.replace("_libretro.so", "") : e.command[0]}`, () => launch(i)) : null) : []),

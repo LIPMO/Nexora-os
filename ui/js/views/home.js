@@ -1,4 +1,4 @@
-import { api } from "../api.js";
+import { api, fmtDuration } from "../api.js";
 import { icon } from "../icons.js";
 import { t } from "../i18n.js";
 import { btn, errorToast, h, tag, toast } from "../ui.js";
@@ -56,11 +56,12 @@ export default async function home({ app }) {
         h("h3", {}, t(d.title)), h("p", {}, t(d.sub)));
     })),
     h("div", { class: "shelf" },
-      h("h2", {}, t("Récemment joués")),
+      h("h2", {}, t("Continuer à jouer")),
       recent.recent.length
         ? h("div", { class: "shelf-row" }, ...recent.recent.map(r => h("div", { class: "mini", focus: true, onclick: () => launchRecent(r) },
           h("span", { class: "k" }, { game: "Jeu", cloud: "Cloud", app: "Application", moonlight: "Moonlight" }[r.kind] || r.kind),
-          h("span", { class: "t" }, r.title))))
+          h("span", { class: "t" }, r.title),
+          h("span", { class: "p" }, r.play_seconds >= 60 ? `▶ ${fmtDuration(r.play_seconds)}` : "▶ Jouer"))))
         : h("p", { class: "muted" }, "Vos derniers jeux et services apparaîtront ici."),
     ),
   );

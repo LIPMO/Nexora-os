@@ -8,6 +8,7 @@ API service account belongs to). Every launch spec is re-validated with
 from __future__ import annotations
 
 import json
+from collections import deque
 import os
 import signal
 import socket
@@ -37,6 +38,7 @@ class Agent:
         self.proc: subprocess.Popen | None = None
         self.current: dict | None = None
         self.last_exit: dict | None = None
+        self.finished: deque[dict] = deque(maxlen=50)   # pulled by the API for play time
         self.guide_events = 0
         self.lock = threading.RLock()
 
@@ -84,16 +86,19 @@ class Agent:
                                          stderr=subprocess.PIPE, start_new_session=True)
             self.current = {"title": spec.get("title"), "kind": spec.get("kind"), "item_id": spec.get("item_id"),
                             "pid": self.proc.pid, "started": time.time()}
-            threading.Thread(target=self._watch, args=(self.proc,), daemon=True).start()
+            threading.Thread(target=self._watch, args=(self.proc, dict(self.current)), daemon=True).start()
             return dict(self.current)
 
-    def _watch(self, proc: subprocess.Popen) -> None:
+    def _watch(self, proc: subprocess.Popen, info: dict) -> None:
         _, err = proc.communicate()
+        ended = time.time()
         with self.lock:
+            # Counted even when the game was replaced by another launch (self.proc already moved on).
+            if info.get("item_id") and info.get("started"):
+                self.finished.append({**{k: info.get(k) for k in ("item_id", "kind", "title", "started")}, "ended": ended})
             if self.proc is proc:
                 tail = (err or b"").decode("utf-8", "replace").strip().splitlines()[-5:]
-                self.last_exit = {**(self.current or {}), "returncode": proc.returncode,
-                                  "ended": time.time(), "stderr": tail}
+                self.last_exit = {**info, "returncode": proc.returncode, "ended": ended, "stderr": tail}
                 self.proc, self.current = None, None
         self.focus_ui()
 
@@ -120,7 +125,8 @@ class Agent:
     def status(self) -> dict:
         with self.lock:
             running = self.current if self.proc and self.proc.poll() is None else None
-            return {"running": running, "last_exit": self.last_exit, "guide_events": self.guide_events}
+            return {"running": running, "last_exit": self.last_exit, "guide_events": self.guide_events,
+                    "finished": list(self.finished)}
 
     def capture(self, spec: dict, timeout: float = 150) -> dict:
         """Run a short Moonlight CLI command (list/pair) and capture its output."""

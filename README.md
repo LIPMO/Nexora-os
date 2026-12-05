@@ -17,7 +17,9 @@ NEXORA OS est un système **Live USB de jeu** pour PC modestes, basé sur Debian
   - clavier virtuel ;
   - plusieurs manettes.
 - **Rétro-gaming** avec RetroArch et des émulateurs : 17 systèmes, vérification des BIOS par MD5, sauvegardes de partie. Vous fournissez vos propres jeux et BIOS.
-- **Mini-Store** : 41 applications issues des dépôts Debian signés et de Flathub. Recherche, catégories, installation, désinstallation, mises à jour, progression et historique.
+- **Store** : 179 applications issues des dépôts Debian signés et de Flathub (éditeurs vérifiés signalés), en 12 catégories : jeux, lanceurs, émulateurs, multimédia, création, communication, internet… Onglet « À la une », recherche sans accents ni majuscules, installation, désinstallation, mises à jour, progression et historique.
+- **Temps de jeu** : durée par jeu et par service, aujourd'hui, sur 7 jours et au total, rangée « Continuer à jouer » sur l'accueil, bouton « Jeu au hasard ».
+- **Bluetooth** : appairage des manettes et casques depuis *Paramètres → Bluetooth*, à la manette, sans PIN ni terminal.
 - **Cloud gaming** : Xbox Cloud Gaming, GeForce NOW, Steam Big Picture, Steam Link.
 - **Moonlight** : hôtes Sunshine (détection, appairage par code PIN, réglages, diagnostic).
 - **Dashboard web responsive** (téléphone, tablette, PC) en HTTPS, limité au réseau local :

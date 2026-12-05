@@ -7,7 +7,7 @@ NEXORA distingue trois niveaux de tests. **Seuls les deux premiers sont réalis�
 | Suite | Commande | Contenu |
 |---|---|---|
 | Lint | `ruff check .`, `shellcheck`, `node --check`, validation JSON | Qualité et sécurité du code (règles Bandit `S` incluses) |
-| Unitaires et API | `pytest -q` | 126 tests, détaillés ci-dessous |
+| Unitaires et API | `pytest -q` | 158 tests, détaillés ci-dessous |
 | Interface (end-to-end) | `scripts/test-ui.sh` | Chromium piloté par Playwright, au clavier comme une manette |
 | Paquet | job `package` | Construction de `nexora-core.deb`, installation dans Debian 13 propre, démarrage de l'API |
 
@@ -20,6 +20,8 @@ Les tests unitaires et API couvrent :
 - le Store : validation du catalogue, dépendances, refus des sources non vérifiées, erreurs GPG ;
 - les sauvegardes : SHA-256, rotation qui conserve la dernière sauvegarde valide, restauration qui refuse les chemins hors des dossiers prévus et les liens ;
 - le lancement : liste blanche, refus d'un cœur ou d'une ROM hors des dossiers ;
+- le Bluetooth : adresses MAC validées, appairage, refus des opérations inconnues ;
+- le temps de jeu : chaque session comptée une seule fois, durées bornées, totaux conservés après purge de l'historique, migration des anciennes bases ;
 - Moonlight, l'audio et l'écran (refus des injections), les fonds d'écran (types, traversée de chemin).
 
 Le test d'interface couvre :

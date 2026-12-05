@@ -30,6 +30,9 @@ def _serve(args) -> None:
     else:
         st = AppState.create(args.mode)
     app = create_app(st)
+    if args.mode == "console":
+        from .gaming.playtime import Syncer
+        Syncer(st.db, st.session).start()   # play time is counted even if nobody opens the UI
     kw = {}
     if args.mode == "admin":
         tls = st.ctx.paths.tls_dir

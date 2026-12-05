@@ -7,7 +7,7 @@ import time
 from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from ...gaming import launch, library, moonlight
+from ...gaming import launch, library, moonlight, playtime
 from ...security.auth import Principal
 from ...store import operations
 from ..deps import require, state
@@ -16,14 +16,24 @@ from ..state import AppState
 router = APIRouter(prefix="/api")
 
 
+def _status(st: AppState) -> dict:
+    """Session status, folding finished sessions into play time on the way."""
+    try:
+        status = st.session.call("status", timeout=3)
+    except RuntimeError as e:
+        return {"running": None, "error": str(e)}
+    playtime.sync(st.db, status)
+    return status
+
+
 def _launch(st: AppState, spec: dict, kind: str) -> dict:
     try:
         res = st.session.call("launch", spec=spec)
     except RuntimeError as e:
         raise HTTPException(409, str(e)) from e
-    st.db.execute("INSERT INTO play_history (ts, item_id, kind, title) VALUES (?,?,?,?)",
-                  (time.time(), spec["item_id"], kind, spec["title"]))
-    st.db.execute("DELETE FROM play_history WHERE id <= (SELECT MAX(id) - 500 FROM play_history)")
+    started = res.get("started") if isinstance(res, dict) else None
+    playtime.record_start(st.db, spec["item_id"], kind, spec["title"],
+                          started if isinstance(started, (int, float)) else time.time())
     return res
 
 
@@ -34,17 +44,31 @@ def get_library(p: Principal = Depends(require("read")), st: AppState = Depends(
     library.ensure_dirs(st.ctx.paths, systems)
     lib = library.scan(st.ctx.paths, systems, launch.emulator_available(systems))
     favs = {r["item_id"] for r in st.db.query("SELECT item_id FROM favorites")}
+    played = {r["item_id"]: r for r in st.db.query("SELECT item_id, total, sessions, last FROM play_time")}
     for s in lib["systems"]:
         for g in s["games"]:
             g["favorite"] = g["id"] in favs
+            pt = played.get(g["id"])
+            g["play_seconds"], g["last_played"] = (round(pt["total"]), pt["last"]) if pt else (0, None)
     lib["usage"] = library.disk_usage(st.ctx.paths)
     return lib
 
 
 @router.get("/games/recent")
 def recent(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
-    rows = st.db.query("SELECT item_id, kind, title, MAX(ts) AS ts FROM play_history GROUP BY item_id ORDER BY ts DESC LIMIT 12")
+    _status(st)
+    rows = st.db.query("SELECT h.item_id, h.kind, h.title, MAX(h.ts) AS ts, COALESCE(t.total, 0) AS play_seconds "
+                       "FROM play_history h LEFT JOIN play_time t ON t.item_id = h.item_id "
+                       "GROUP BY h.item_id ORDER BY ts DESC LIMIT 12")
+    for r in rows:
+        r["play_seconds"] = round(r["play_seconds"])
     return {"recent": rows}
+
+
+@router.get("/games/stats")
+def play_stats(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    status = _status(st)
+    return playtime.stats(st.db, status.get("running"))
 
 
 @router.post("/games/{gid}/launch")
@@ -97,10 +121,7 @@ def cover(system: str, name: str, p: Principal = Depends(require("read")), st: A
 # --- running application -------------------------------------------------------------
 @router.get("/session/status")
 def session_status(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
-    try:
-        return st.session.call("status", timeout=3)
-    except RuntimeError as e:
-        return {"running": None, "error": str(e)}
+    return _status(st)
 
 
 @router.post("/session/stop")
