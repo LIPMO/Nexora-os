@@ -61,7 +61,23 @@ def write_retroarch_config(paths: Paths, systems: dict) -> Path:
         cfg.parent.mkdir(parents=True, exist_ok=True)
         cfg.write_text(tpl.format(autoconfig=autoconf, bios=paths.bios, saves=paths.saves,
                                   states=paths.states, core_dir=systems["core_dir"]))
+    else:
+        _ensure_keys(cfg, FAST_SAVE_KEYS)
     return cfg
+
+
+# Saves are written while playing (not only when quitting), so a power cut loses seconds, not hours.
+FAST_SAVE_KEYS = {"autosave_interval": "10", "savestate_auto_save": "true"}
+
+
+def _ensure_keys(cfg: Path, keys: dict) -> None:
+    """Add NEXORA's safety keys to an existing config without touching the user's other choices."""
+    text = cfg.read_text(errors="replace")
+    present = {line.split("=", 1)[0].strip() for line in text.splitlines() if "=" in line}
+    missing = {k: v for k, v in keys.items() if k not in present}
+    if missing:
+        sep = "" if text.endswith("\n") or not text else "\n"
+        cfg.write_text(text + sep + "".join(f'{k} = "{v}"\n' for k, v in missing.items()))
 
 
 def game_spec(paths: Paths, gid: str, emulator_index: int | None = None, avail=None) -> dict:

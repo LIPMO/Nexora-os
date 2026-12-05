@@ -116,7 +116,7 @@ export default async function admin({ app, params }) {
         h("div", { class: "btn-row", style: { marginTop: 0 } },
           btn("Sauvegarder maintenant", async () => { await job("Sauvegarde", api.post("/api/backups", { label: "Console" })); draw(); }, { kind: "primary", ico: "backup" }),
           btn(`Automatique : ${b.settings.auto ? "activée" : "désactivée"}`, async () => { await api.patch("/api/settings", { backup: { auto: !b.settings.auto } }); draw(); }, { ico: "update" })),
-        h("p", { class: "muted small" }, `Conservées : ${b.settings.keep} · la dernière sauvegarde valide n'est jamais supprimée · configuration, profils, sauvegardes de jeux, réseau, manettes et liste des applications.`),
+        h("p", { class: "muted small" }, `Automatique toutes les 3 h si quelque chose a changé · ${b.settings.keep} automatiques conservées · vos sauvegardes manuelles et la dernière sauvegarde valide ne sont jamais supprimées · configuration, profils, sauvegardes de jeux, réseau, manettes et liste des applications.`),
         b.backups.length ? h("div", { class: "list" }, ...b.backups.map(x => row(`${fmtDate(x.created)} — ${{ manual: "manuelle", auto: "automatique", "pre-update": "avant mise à jour", "pre-restore": "avant restauration" }[x.kind] || x.kind}`,
           `${x.file_count} fichiers · ${fmtBytes(x.size)} · ${(x.sections || []).join(", ")}`, tag(x.valid ? "Valide" : "Invalide", x.valid ? "ok" : "bad"), () => backupDialog(x))))
           : h("p", { class: "muted" }, "Aucune sauvegarde.")];

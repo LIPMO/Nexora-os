@@ -38,6 +38,10 @@ CONFIRM_WORD = "EFFACER"
 LIVE_PACKAGES = ("live-boot", "live-boot-initramfs-tools", "live-tools", "live-config", "live-config-systemd")
 # User data copied on request: accounts and settings, games, saves, controller and RetroArch configuration.
 DATA_PATHS = ("etc/nexora", "var/lib/nexora", "home/player")
+SYSTEM_FACTOR = 3                 # installed system ≈ 3 x the zstd squashfs
+SPACE_MARGIN = 2 * 1024**3        # free room left after installation (logs, updates)
+HIDDEN_DISK_RE = re.compile(r"^/dev/mmcblk\d+(boot\d+|rpmb)$")   # eMMC hardware areas, not real disks
+BOOT_FILES = ("boot/grub/grub.cfg", "boot/efi/EFI/BOOT/BOOTX64.EFI")   # BOOTX64.EFI is the signed shim
 SELFTEST_ARGS = "console=tty0 console=ttyS0,115200 nexora.selftest=1 nexora.selftest.poweroff=60"
 
 LAYOUT = """label: gpt
@@ -94,12 +98,13 @@ def candidates(ctx: Context) -> list[dict]:
     """Disks that could receive NEXORA, with the reasons a disk is refused and warnings."""
     out = []
     for d in disks.classify(ctx):
-        if d["role"] == "boot":
+        if d["role"] == "boot" or HIDDEN_DISK_RE.match(d["path"]):
             continue                      # the NEXORA key itself is never offered
         reasons, warnings = [], []
         if (d.get("size") or 0) < MIN_SIZE:
             reasons.append(f"trop petit (minimum {MIN_SIZE // 1024**3} Go)")
-        mounted = [mp for p in d["partitions"] for mp in p["mountpoints"]]
+        # Active swap ("[SWAP]") is switched off by the installer itself; real mounts must be undone first.
+        mounted = [mp for p in d["partitions"] for mp in p["mountpoints"] if mp and mp != "[SWAP]"]
         if mounted:
             reasons.append("partitions montées : " + ", ".join(mounted) + " (démontez-les d'abord)")
         fstypes = {(p.get("fstype") or "").lower() for p in d["partitions"]}
@@ -128,6 +133,15 @@ def status(ctx: Context) -> dict:
         out["disks"] = candidates(ctx)
     except disks.DiskError as e:
         out["reason"] = str(e)
+    usable = lambda d: (d.get("size") or 0) - 520 * 1024**2  # noqa: E731
+    need = {"system": space_needed(ctx, False), "with_data": space_needed(ctx, True)}
+    out["space_needed"] = need
+    for d in out["disks"]:
+        d["fits_system"] = usable(d) >= need["system"]
+        d["fits_data"] = usable(d) >= need["with_data"]
+        if d["eligible"] and not d["fits_system"]:
+            d["eligible"] = False
+            d["reasons"].append(f"pas assez de place ({need['system'] / 1024**3:.1f} Go nécessaires)")
     return out
 
 
@@ -146,10 +160,73 @@ def _check_target(ctx: Context, disk: str, expected_size: int) -> dict:
     return cand
 
 
+def _tree_size(path: Path) -> int:
+    total = 0
+    for dirpath, _dirs, files in os.walk(path):
+        for f in files:
+            try:
+                st = os.lstat(os.path.join(dirpath, f))
+            except OSError:
+                continue
+            total += st.st_size
+    return total
+
+
+def space_needed(ctx: Context, keep_data: bool) -> int:
+    """Bytes the root partition needs: the uncompressed system, copied data and a margin."""
+    need = squashfs_path(ctx).stat().st_size * SYSTEM_FACTOR + SPACE_MARGIN
+    if keep_data:
+        need += sum(_tree_size(ctx.paths.root / rel) for rel in DATA_PATHS)
+    return need
+
+
+def _check_space(ctx: Context, cand: dict, keep_data: bool) -> None:
+    usable = (cand.get("size") or 0) - 520 * 1024**2           # minus BIOS boot + EFI partitions
+    need = space_needed(ctx, keep_data)
+    if need > usable:
+        gib = 1024**3
+        hint = " Décochez la copie des jeux ou choisissez un disque plus grand." if keep_data else ""
+        raise InstallError(f"pas assez de place sur ce disque : {need / gib:.1f} Go nécessaires, "
+                           f"{usable / gib:.1f} Go disponibles.{hint}")
+
+
+def _wait_for(ctx: Context, devs: list[str], timeout: float = 20) -> None:
+    """The kernel creates partition nodes asynchronously after repartitioning."""
+    if str(ctx.paths.root) != "/":
+        return                                       # test / development sandbox: no real devices
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if all(Path(d).exists() for d in devs):
+            return
+        ctx.runner.run(["udevadm", "settle", "--timeout=5"], timeout=10)
+        time.sleep(0.5)
+    raise InstallError("les nouvelles partitions n'apparaissent pas : débranchez puis rebranchez le disque, ou redémarrez")
+
+
+def _remove_old_boot_entries(ctx: Context) -> None:
+    """Drop "NEXORA OS" firmware entries left by an earlier installation (non-fatal)."""
+    res = ctx.runner.run(["efibootmgr"], timeout=30)
+    for line in res.stdout.splitlines():
+        m = re.match(r"^Boot([0-9A-Fa-f]{4})\*?\s+NEXORA OS\b", line)
+        if m:
+            ctx.runner.run(["efibootmgr", "-q", "-b", m.group(1), "-B"], timeout=30)
+
+
+def verify(target: Path) -> list[str]:
+    """Files without which the installed disk cannot boot (UEFI shim + fallback, BIOS GRUB, kernel)."""
+    missing = [f for f in BOOT_FILES if not (target / f).is_file()]
+    if not any((target / "boot").glob("vmlinuz-*")):
+        missing.append("boot/vmlinuz-*")
+    if not any((target / "boot").glob("initrd.img-*")):
+        missing.append("boot/initrd.img-*")
+    return missing
+
+
 def install(ctx: Context, disk: str, expected_size: int, keep_data: bool = False,
             progress=lambda pct, msg: None, extra_cmdline: str = "") -> dict:
     """Erase ``disk`` and install NEXORA OS on it. Runs as root in the helper."""
     cand = _check_target(ctx, disk, expected_size)
+    _check_space(ctx, cand, keep_data)
     r = ctx.runner
     p_esp, p_root = partition_path(disk, 2), partition_path(disk, 3)
     lock = ctx.paths.run / "install-target"
@@ -171,6 +248,9 @@ def install(ctx: Context, disk: str, expected_size: int, keep_data: bool = False
     try:
         progress(2, "Préparation du disque")
         old_parts = [p["path"] for p in cand["partitions"]]
+        for p in cand["partitions"]:
+            if "[SWAP]" in (p.get("mountpoints") or []):
+                run(["swapoff", p["path"]], timeout=120)     # e.g. a Linux swap partition activated at boot
         for dev in [disk, *old_parts]:
             r.run(["blockdev", "--setrw", dev], timeout=10)
         run(["wipefs", "-a", *old_parts, disk], timeout=120)
@@ -179,6 +259,7 @@ def install(ctx: Context, disk: str, expected_size: int, keep_data: bool = False
         run(["sfdisk", "-q", "--wipe", "always", "--wipe-partitions", "always", disk], input=LAYOUT, timeout=120)
         r.run(["partx", "-u", disk], timeout=30)
         r.run(["udevadm", "settle"], timeout=60)
+        _wait_for(ctx, [partition_path(disk, 1), p_esp, p_root])
         for dev in (partition_path(disk, 1), p_esp, p_root):
             r.run(["blockdev", "--setrw", dev], timeout=10)
 
@@ -243,7 +324,13 @@ def install(ctx: Context, disk: str, expected_size: int, keep_data: bool = False
         chroot(*efi_args, "--removable", "--no-nvram")      # EFI/BOOT/BOOTX64.EFI fallback path
         chroot("grub-install", "--target=i386-pc", disk)
         chroot("grub-mkconfig", "-o", "/boot/grub/grub.cfg")
+        progress(95, "Vérification de l'installation")
+        missing = verify(target)
+        if missing:
+            raise InstallError("installation incomplète, le disque ne démarrerait pas (manque : "
+                               + ", ".join(missing) + "). Relancez l'installation.")
         if efi_boot:
+            _remove_old_boot_entries(ctx)
             # Boot entry in the firmware; non-fatal: the fallback path above boots anyway.
             r.run(["efibootmgr", "-q", "-c", "-d", disk, "-p", "2", "-L", "NEXORA OS",
                    "-l", "\\EFI\\debian\\shimx64.efi"], timeout=30)
@@ -270,7 +357,7 @@ def _write_config(target: Path, root_uuid: str, esp_uuid: str, disk: str, cand: 
     (target / "etc").mkdir(parents=True, exist_ok=True)
     (target / "etc/fstab").write_text(
         "# NEXORA OS (installé sur disque)\n"
-        f"UUID={root_uuid} / ext4 errors=remount-ro 0 1\n"
+        f"UUID={root_uuid} / ext4 noatime,errors=remount-ro 0 1\n"
         f"UUID={esp_uuid} /boot/efi vfat umask=0077 0 1\n")
     etc_nexora = target / "etc/nexora"
     etc_nexora.mkdir(parents=True, exist_ok=True)

@@ -1,10 +1,10 @@
 [Unit]
-Description=Daily NEXORA backup
+Description=NEXORA backup every 3 hours (skipped when nothing changed)
 
 [Timer]
-OnCalendar=daily
-RandomizedDelaySec=30min
-OnBootSec=20min
+OnCalendar=00/3:00
+RandomizedDelaySec=10min
+OnBootSec=10min
 Persistent=true
 
 [Install]

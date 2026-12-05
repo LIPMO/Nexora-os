@@ -7,17 +7,19 @@ export default async function install({ app }) {
   const el = h("div", { class: "page install scroll" });
   let busy = false;
 
-  const askKeepData = () => new Promise((resolve) => {
+  const askKeepData = (d) => new Promise((resolve) => {
     let entry;
     const done = (v) => { closeModal(entry); resolve(v); };
+    const fits = d.fits_data !== false;
     entry = openModal([
       h("h2", {}, "Vos données"),
       h("p", { class: "muted" }, "Copier vos jeux, sauvegardes de partie, comptes et réglages actuels sur le disque ? "
         + "Les applications du Store seront à réinstaller (elles prendront alors la place du disque, pas de la clé)."),
+      fits ? null : h("p", { class: "bad" }, `Vos données ne tiennent pas sur ce disque (${fmtBytes(status.space_needed.with_data)} nécessaires) : seule une installation vierge est possible.`),
       h("div", { class: "btn-row" },
         btn("Annuler", () => done(null), { def: true }),
         btn("Installation vierge", () => done(false)),
-        btn("Copier mes données", () => done(true), { kind: "primary", ico: "check" })),
+        fits ? btn("Copier mes données", () => done(true), { kind: "primary", ico: "check" }) : null),
     ], { small: true, onBack: () => done(null) });
   });
 
@@ -27,7 +29,7 @@ export default async function install({ app }) {
     const risks = d.warnings.length ? ` Attention : ${d.warnings.join(" ; ")}.` : "";
     if (!(await confirmDialog("Effacer ce disque ?", `TOUT le contenu du disque ${d.path} — ${name} — sera définitivement effacé, puis NEXORA y sera installé.${risks}`,
       { ok: "Continuer", danger: true }))) return;
-    const keep = await askKeepData();
+    const keep = await askKeepData(d);
     if (keep === null) return;
     const word = await keyboard(`Dernière vérification : tapez ${status.confirm_word} pour effacer ${d.path}`,
       { maxLength: 12, hint: `Disque choisi : ${name}. Cette action est irréversible.` });

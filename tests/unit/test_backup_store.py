@@ -151,3 +151,32 @@ def test_bad_signature_aborts(ctx, runner, catalog, root):
         operations.apply(ctx, catalog, "htop", "install", lambda p, m: None)
     assert "vérification" in str(e.value)
     assert not runner.called("apt-get", "install")
+
+
+def test_prune_never_deletes_manual_backups(ctx, root, monkeypatch):
+    _seed(root)
+    monkeypatch.setattr(backup, "_new_id", lambda: "20260100-000000-001")
+    manual = backup.create(ctx, "manual")["id"]
+    for i in range(1, 5):
+        monkeypatch.setattr(backup, "_new_id", lambda i=i: f"2026010{i}-000000-001")
+        backup.create(ctx, "auto")
+    removed = backup.prune(ctx, keep=2)
+    assert manual not in removed and set(removed) == {"20260101-000000-001", "20260102-000000-001"}
+
+
+def test_auto_backup_skipped_when_nothing_changed(ctx, root, monkeypatch):
+    import os
+    import time
+    _seed(root)
+    assert not backup.unchanged_since_last_auto(ctx)          # no automatic backup yet
+    m = backup.create(ctx, "auto")
+    past = m["created"] - 60
+    for dirpath, _d, files in os.walk(root):
+        for f in files:
+            os.utime(os.path.join(dirpath, f), (past, past))
+    assert backup.unchanged_since_last_auto(ctx)
+    save = root / "home/player/Games/saves/new.srm"
+    save.parent.mkdir(parents=True, exist_ok=True)
+    save.write_bytes(b"x")
+    os.utime(save, (time.time() + 5, time.time() + 5))
+    assert not backup.unchanged_since_last_auto(ctx)

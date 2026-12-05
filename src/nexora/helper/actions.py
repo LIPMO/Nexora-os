@@ -270,6 +270,8 @@ def _bk_create(ctx, p, progress):
     if sections is not None and (not isinstance(sections, list) or not all(isinstance(s, str) for s in sections)):
         raise ActionError("sections invalides")
     kind = _str(p, "kind", required=False) or "manual"
+    if kind == "auto" and backup.unchanged_since_last_auto(ctx, sections):
+        return {"skipped": True, "reason": "aucun changement depuis la dernière sauvegarde automatique"}
     m = backup.create(ctx, kind, sections, _installed_apps(ctx), progress, _str(p, "label", False, 80) or "")
     if kind == "auto":
         backup.prune(ctx, ctx.settings.section("backup")["keep"])

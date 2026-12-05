@@ -111,7 +111,7 @@ def create(ctx: Context, kind: str = "manual", sections: list[str] | None = None
         shutil.rmtree(tmpdir, ignore_errors=True)
         raise BackupError("espace disque insuffisant pour la sauvegarde")
     try:
-        with tarfile.open(archive, "w:gz", compresslevel=6) as tar:
+        with tarfile.open(archive, "w:gz", compresslevel=1) as tar:
             done = 0
             for fp in sorted(candidates):
                 rel = str(fp.relative_to(root))
@@ -247,19 +247,53 @@ def delete(ctx: Context, bid: str) -> None:
     shutil.rmtree(d)
 
 
+SAFETY_KEEP = 3          # pre-update / pre-restore backups kept per kind
+
+
 def prune(ctx: Context, keep: int) -> list[str]:
-    """Delete the oldest backups beyond ``keep``; the newest valid one is always kept."""
+    """Delete old *automatic* backups beyond ``keep`` (and safety backups beyond 3 per kind).
+
+    Manual backups are never deleted automatically, and the newest valid backup is always kept.
+    """
     keep = max(1, keep)
-    backups = list_backups(ctx)
+    backups = list_backups(ctx)                       # newest first
     valid = [b for b in backups if b.get("valid") and b.get("archive_present")]
     newest_valid = valid[0]["id"] if valid else None
+    limits = {"auto": keep, "pre-update": SAFETY_KEEP, "pre-restore": SAFETY_KEEP}
+    seen: dict[str, int] = {}
     removed = []
-    for b in backups[keep:]:
-        if b["id"] == newest_valid:
+    for b in backups:
+        kind = b.get("kind", "auto")
+        if kind not in limits:
+            continue                                  # manual (or unreadable manifest): the user decides
+        seen[kind] = seen.get(kind, 0) + 1
+        if seen[kind] <= limits[kind] or b["id"] == newest_valid:
             continue
         shutil.rmtree(ctx.paths.backups / b["id"], ignore_errors=True)
         removed.append(b["id"])
     return removed
+
+
+def unchanged_since_last_auto(ctx: Context, sections: list[str] | None = None) -> bool:
+    """True when no backed-up file changed since the newest valid automatic backup."""
+    sections = sections or list(DEFAULT_SECTIONS)
+    last = next((b for b in list_backups(ctx) if b.get("kind") == "auto" and b.get("valid")
+                 and b.get("archive_present") and sorted(b.get("sections", [])) == sorted(sections)), None)
+    if not last:
+        return False
+    root = ctx.paths.root
+    newest = 0.0
+    for s in sections:
+        for rel in SECTIONS[s]:
+            for fp in _iter_files(root, rel):
+                try:
+                    newest = max(newest, fp.stat().st_mtime)
+                except OSError:
+                    continue
+    for extra in (ctx.paths.db_file, Path(str(ctx.paths.db_file) + "-wal")):
+        if "config" in sections and extra.exists():
+            newest = max(newest, extra.stat().st_mtime)
+    return newest < last["created"]
 
 
 def export(ctx: Context, bid: str, target_dir: str) -> str:

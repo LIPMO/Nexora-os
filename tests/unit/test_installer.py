@@ -25,6 +25,9 @@ def target(tmp_path, monkeypatch, runner):
     runner.on(["blkid", "-s", "UUID", "-o", "value", "/dev/nvme0n1p2"], "AB12-CD34\n")
     runner.on(["chroot", str(t), "dpkg-query"], "systemd\nlive-boot\nlive-boot-initramfs-tools\nretroarch\n")
     runner.on(["unsquashfs"], "0\n25\n50\n100\n")
+    for f in ("boot/grub/grub.cfg", "boot/efi/EFI/BOOT/BOOTX64.EFI", "boot/vmlinuz-6.12", "boot/initrd.img-6.12"):
+        (t / f).parent.mkdir(parents=True, exist_ok=True)
+        (t / f).write_text("x")
     return t
 
 
@@ -156,3 +159,51 @@ def test_update_preflight_does_not_require_usb_persistence_once_installed(ctx):
     (ctx.paths.etc / "installed").write_text("{}")
     pf = update.preflight(ctx)
     assert pf["installed"] and not any("persistance" in p for p in pf["problems"])
+
+
+def test_install_refuses_to_report_success_when_disk_would_not_boot(live, runner, target):
+    (target / "boot/efi/EFI/BOOT/BOOTX64.EFI").unlink()
+    with pytest.raises(installer.InstallError, match="BOOTX64"):
+        installer.install(live, "/dev/nvme0n1", 512 * 1024**3)
+    assert runner.called("umount", "-R", str(target))
+
+
+def test_install_checks_space_before_erasing(live, runner, monkeypatch):
+    monkeypatch.setattr(installer, "space_needed", lambda ctx, keep: 600 * 1024**3)
+    with pytest.raises(installer.InstallError, match="pas assez de place.*Décochez"):
+        installer.install(live, "/dev/nvme0n1", 512 * 1024**3, keep_data=True)
+    assert not any(c[0] in ("wipefs", "sfdisk") for c in runner.calls)
+
+
+def test_space_needed_counts_copied_data(live):
+    (live.paths.root / "home/player/Games/roms").mkdir(parents=True)
+    (live.paths.root / "home/player/Games/roms/big.iso").write_bytes(b"0" * 5000)
+    assert installer.space_needed(live, True) - installer.space_needed(live, False) >= 5000
+
+
+def test_active_swap_is_switched_off_not_a_blocker(live, runner, target):
+    lsblk = json.loads(runner._match(["lsblk"], None).stdout)
+    nvme = lsblk["blockdevices"][1]
+    nvme["children"][0]["mountpoints"] = ["[SWAP]"]
+    runner.on(["lsblk"], json.dumps(lsblk))
+    assert disk(live, "/dev/nvme0n1")["eligible"]
+    installer.install(live, "/dev/nvme0n1", 512 * 1024**3)
+    swap = next(i for i, c in enumerate(runner.calls) if c[0] == "swapoff")
+    assert runner.calls[swap] == ["swapoff", nvme["children"][0]["path"]]
+    assert swap < next(i for i, c in enumerate(runner.calls) if c[0] == "wipefs")
+
+
+def test_emmc_hardware_areas_are_not_offered(live, runner):
+    lsblk = json.loads(runner._match(["lsblk"], None).stdout)
+    lsblk["blockdevices"].append({"name": "mmcblk0boot0", "kname": "mmcblk0boot0", "path": "/dev/mmcblk0boot0",
+        "type": "disk", "size": 4 * 1024**2, "rm": False, "ro": True, "tran": None, "model": None, "label": None,
+        "fstype": None, "mountpoints": [None], "pkname": None, "hotplug": False, "uuid": None})
+    runner.on(["lsblk"], json.dumps(lsblk))
+    assert "/dev/mmcblk0boot0" not in [d["path"] for d in installer.candidates(live)]
+
+
+def test_old_nexora_firmware_entries_are_removed(live, runner):
+    runner.on(["efibootmgr"], "BootOrder: 0003,0000\nBoot0000* Windows Boot Manager\nBoot0003* NEXORA OS\tHD(2)\n")
+    installer._remove_old_boot_entries(live)
+    assert runner.called("efibootmgr", "-q", "-b", "0003", "-B")
+    assert not runner.called("efibootmgr", "-q", "-b", "0000", "-B")

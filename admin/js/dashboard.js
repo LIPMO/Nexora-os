@@ -308,7 +308,7 @@ P.backups = async (root) => {
     h("div", { class: "btns" },
       can("backup") ? btn("Sauvegarder maintenant", async () => { await runJob("Sauvegarde", post("/api/backups", { label: "Dashboard" })); render(); }, "primary") : null,
       can("admin") ? btn(`Sauvegarde automatique : ${b.settings.auto ? "activée" : "désactivée"}`, async () => { try { await api("PATCH", "/api/settings", { backup: { auto: !b.settings.auto } }); render(); } catch (e) { fail(e); } }) : null),
-    h("p", { class: "muted small" }, `Sections par défaut : ${b.default_sections.join(", ")}. ${b.settings.keep} sauvegardes conservées ; la dernière sauvegarde valide n'est jamais supprimée.`),
+    h("p", { class: "muted small" }, `Sections par défaut : ${b.default_sections.join(", ")}. Automatique toutes les 3 h si quelque chose a changé ; ${b.settings.keep} automatiques conservées ; les sauvegardes manuelles et la dernière sauvegarde valide ne sont jamais supprimées.`),
     b.backups.length ? h("div", { class: "table-wrap" }, h("table", {}, h("tr", {}, h("th", {}, "Date"), h("th", {}, "Type"), h("th", {}, "Contenu"), h("th", {}, "Taille"), h("th", {}, "État"), h("th", {}, "")),
       ...b.backups.map(x => h("tr", {}, h("td", {}, fmtDate(x.created)), h("td", {}, x.kind, x.label ? h("div", { class: "muted small" }, x.label) : null), h("td", { class: "small" }, (x.sections || []).join(", ")),
         h("td", {}, fmtBytes(x.size)), h("td", {}, tag(x.valid ? "valide" : "invalide", x.valid ? "ok" : "bad")),
@@ -408,7 +408,7 @@ P.settings = async (root) => {
         h("label", {}, "Couleur d'accent", accent), h("label", {}, "Fond d'écran personnalisé", wp),
         btn("Appliquer", () => save({ theme: { accent: accent.value } }), "primary")),
       h("div", { class: "card" }, h("h3", {}, "Performances et sauvegardes"),
-        h("label", {}, "Profil", perf), h("label", {}, "Sauvegardes conservées", keep),
+        h("label", {}, "Profil", perf), h("label", {}, "Sauvegardes automatiques conservées", keep),
         admin ? btn("Enregistrer", () => save({ performance: { profile: perf.value }, backup: { keep: Number(keep.value) } }), "primary") : null)),
   );
 };

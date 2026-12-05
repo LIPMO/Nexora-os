@@ -49,7 +49,7 @@ def test_retroarch_spec_and_config(paths, roms):
     assert spec["argv"][3] == str(launch.retroarch_config_path(paths))
     systems = library.load_systems(paths)
     cfg = launch.write_retroarch_config(paths, systems).read_text()
-    assert f'system_directory = "{paths.bios}"' in cfg
+    assert f'system_directory = "{paths.bios}"' in cfg and 'autosave_interval = "10"' in cfg
     cat = Catalog(REPO / "store/catalog")
     assert launch.validate_spec(spec, paths, cat) == spec["argv"]
 
@@ -117,3 +117,16 @@ def test_moonlight_specs(paths):
 def test_moonlight_discovery(ctx, runner):
     runner.on(["avahi-browse"], "+;eth0;IPv4;PC;_nvstream._tcp;local\n=;eth0;IPv4;PC;_nvstream._tcp;local;pc.local;192.168.1.30;47989;\"a\"\n")
     assert moonlight.discover(ctx) == [{"name": "PC", "address": "192.168.1.30", "port": 47989}]
+
+
+def test_fast_save_keys_added_to_existing_config_without_overwriting(paths, roms):
+    systems = library.load_systems(paths)
+    cfg = launch.retroarch_config_path(paths)
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    cfg.write_text('video_driver = "vulkan"\nsavestate_auto_save = "false"')       # user's own choices
+    launch.write_retroarch_config(paths, systems)
+    text = cfg.read_text()
+    assert 'video_driver = "vulkan"' in text and 'savestate_auto_save = "false"' in text
+    assert text.count("autosave_interval") == 1 and 'autosave_interval = "10"' in text
+    launch.write_retroarch_config(paths, systems)
+    assert cfg.read_text() == text                                                   # idempotent

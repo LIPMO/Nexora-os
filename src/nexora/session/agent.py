@@ -92,6 +92,7 @@ class Agent:
     def _watch(self, proc: subprocess.Popen, info: dict) -> None:
         _, err = proc.communicate()
         ended = time.time()
+        os.sync()   # the game just wrote its saves: push them to the USB key / disk right now
         with self.lock:
             # Counted even when the game was replaced by another launch (self.proc already moved on).
             if info.get("item_id") and info.get("started"):

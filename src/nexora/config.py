@@ -35,7 +35,7 @@ DEFAULTS: dict[str, Any] = {
     "console": {"can_install": True, "admin_timeout_min": 10},
     "server": {"admin_enabled": True, "admin_port": 8443, "lan_only": True},
     "remote": {"ssh": False, "vnc": False, "vnc_allow_control": False},
-    "backup": {"auto": True, "keep": 5},
+    "backup": {"auto": True, "keep": 8},
     "performance": {"profile": "auto"},
     "controller": {
         "swap_ab": False,
