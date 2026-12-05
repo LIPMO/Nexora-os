@@ -14,6 +14,7 @@ NEXORA OS est un système **Live USB de jeu** pour PC modestes, basé sur Debian
 - **Persistance sur la clé** : la partition `nexora-data` est créée par l'assistant. Une entrée de démarrage permet de réparer la persistance, et des sauvegardes vérifiées (SHA-256) sont faites automatiquement.
 - **Interface TV 1080p** sombre, accents verts, entièrement pilotable à la manette :
   - A valider, B retour, X options, Y administration, LB/RB onglets, Menu menu rapide, View tableau de bord ;
+  - réglages télé : taille de l'interface, marges d'overscan, écran de veille anti-marquage ;
   - clavier virtuel ;
   - plusieurs manettes.
 - **Rétro-gaming** avec RetroArch et des émulateurs : 17 systèmes, vérification des BIOS par MD5, sauvegardes de partie. Vous fournissez vos propres jeux et BIOS.

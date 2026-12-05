@@ -17,6 +17,11 @@ Format inspiré de *Keep a Changelog* ; versions selon *Semantic Versioning*.
 - **Temps de jeu** : sessions mesurées par l'agent de session, totaux par jeu conservés sans limite, statistiques du jour, de la semaine et totales, « Continuer à jouer » sur l'accueil, « Jeu au hasard ».
 
 - **Recherche de jeux** toutes consoles confondues (bouton X dans *Jeux*), sans accents ni majuscules.
+- **Pensé pour la télé** (*Paramètres → Téléviseur*) :
+  - taille de l'interface de 80 à 150 % ;
+  - marges d'overscan avec cadre de repère ;
+  - écran de veille avec horloge mobile contre le marquage des écrans OLED et plasma.
+- Défilement : barre fine aux couleurs de l'accent, fondus en haut et en bas quand il reste du contenu, l'élément choisi ne colle plus au bord. Navigation plus rapide quand une direction est maintenue.
 - Test VM `live-uefi` : la clé USB elle-même démarrée par le firmware UEFI avec Secure Boot imposé.
 
 ### Modifié

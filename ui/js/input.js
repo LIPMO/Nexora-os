@@ -4,7 +4,7 @@
 // Menu=quick menu View=dashboard Guide=home, D-pad and sticks=navigation.
 const listeners = new Set();
 const state = { pads: {}, held: {}, config: null, last: 0 };
-const REPEAT_DELAY = 380, REPEAT_RATE = 110;
+const REPEAT_DELAY = 380, REPEAT_RATE = 110, REPEAT_FAST = 55;
 
 const DEFAULT_MAP = { accept: 0, back: 1, options: 2, admin: 3, lb: 4, rb: 5, view: 8, menu: 9, guide: 16 };
 const DPAD = { up: 12, down: 13, left: 14, right: 15 };
@@ -42,7 +42,8 @@ export function rawPad() {
 function press(key, action, now) {
   const h = state.held[key];
   if (!h) { state.held[key] = { t: now, next: now + REPEAT_DELAY }; emit(action); return; }
-  if (["up", "down", "left", "right"].includes(action) && now >= h.next) { h.next = now + REPEAT_RATE; emit(action); }
+  // Held direction: repeats, then speeds up after a second (long lists, big libraries).
+  if (["up", "down", "left", "right"].includes(action) && now >= h.next) { h.next = now + (now - h.t > 1200 ? REPEAT_FAST : REPEAT_RATE); emit(action); }
 }
 function release(key) { delete state.held[key]; }
 

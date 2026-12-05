@@ -14,9 +14,10 @@
   --ok: #22e07a;
   --radius: 1.1rem;
   --t: .18s;
-  font-size: calc(100vw / 120);   /* 16px at 1920 px wide */
+  --ui-scale: 1; --overscan: 0vh;
+  font-size: calc(100vw / 120 * var(--ui-scale));   /* 16px at 1920 px wide, x the TV size setting */
 }
-@media (max-aspect-ratio: 16/9) { :root { font-size: calc(100vh / 67.5); } }
+@media (max-aspect-ratio: 16/9) { :root { font-size: calc(100vh / 67.5 * var(--ui-scale)); } }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
   font-family: Inter, "Noto Sans", "DejaVu Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; cursor: none; }
@@ -27,7 +28,7 @@ button { font: inherit; color: inherit; }
 #wallpaper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,10,.2), rgba(5,7,10,.75)); }
 
 /* --- layout ---------------------------------------------------------------- */
-#app { position: fixed; inset: 0; display: grid; grid-template-rows: 6rem 1fr 3.6rem; }
+#app { position: fixed; inset: var(--overscan) calc(var(--overscan) * 16 / 9); display: grid; grid-template-rows: 6rem 1fr 3.6rem; }
 .topbar { display: flex; align-items: center; gap: 2rem; padding: 0 4rem; }
 .topbar .brand { display: flex; align-items: center; gap: 1rem; font-weight: 800; letter-spacing: .35rem; font-size: 1.5rem; }
 .topbar .brand img { width: 2.6rem; height: 2.6rem; }
@@ -86,7 +87,7 @@ h3 { font-size: 1.2rem; margin: 0 0 .5rem; }
 .tile.wide { grid-column: span 2; }
 
 .shelf { margin-top: 2.2rem; }
-.shelf-row { display: flex; gap: 1.2rem; overflow: hidden; padding: .6rem .3rem 1.2rem; }
+.shelf-row { display: flex; gap: 1.2rem; overflow-x: auto; overflow-y: hidden; padding: .6rem .3rem 1.2rem; scroll-padding-inline: 4rem; }
 .mini { flex: 0 0 15rem; height: 9rem; border-radius: 1rem; padding: 1.1rem; background: var(--panel); border: 1px solid var(--line);
   display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
 .mini .k { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
@@ -107,8 +108,7 @@ h3 { font-size: 1.2rem; margin: 0 0 .5rem; }
 .card .title { font-weight: 700; font-size: 1.15rem; }
 .card .sub { color: var(--muted); font-size: .92rem; line-height: 1.35; }
 .card .foot { margin-top: auto; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
-.scroll { overflow-y: auto; height: 100%; padding: .6rem .6rem 4rem; scrollbar-width: none; }
-.scroll::-webkit-scrollbar { display: none; }
+.scroll { overflow-y: auto; height: 100%; padding: .6rem 1.2rem 4rem .6rem; scroll-padding-block: 6rem 5rem; }
 .split { display: grid; grid-template-columns: 22rem 1fr; gap: 2rem; height: 100%; }
 .side { display: flex; flex-direction: column; gap: .5rem; padding-top: .6rem; }
 .side .item { padding: 1rem 1.2rem; border-radius: .9rem; display: flex; gap: .9rem; align-items: center; cursor: pointer; color: var(--muted); }
@@ -173,7 +173,7 @@ h3 { font-size: 1.2rem; margin: 0 0 .5rem; }
 .empty h2 { color: var(--text); margin: .5rem 0; }
 
 /* --- modals, toasts, keyboard -------------------------------------------------------- */
-#layer { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+#layer { position: fixed; inset: var(--overscan) calc(var(--overscan) * 16 / 9); z-index: 50; pointer-events: none; }
 .modal-back { position: absolute; inset: 0; background: rgba(2,3,5,.72); backdrop-filter: blur(6px); display: grid; place-items: center;
   pointer-events: auto; animation: fade .18s; }
 @keyframes fade { from { opacity: 0; } }
@@ -246,3 +246,34 @@ h3 { font-size: 1.2rem; margin: 0 0 .5rem; }
 .top-played { list-style: none; margin: 0; padding: 0; min-width: 16rem; }
 .top-played li { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; }
 .top-played li span:last-child { color: var(--muted); }
+
+/* --- scroll bars: thin, rounded, accent coloured, readable from the sofa ------------ */
+* { scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb), .55) rgba(255, 255, 255, .04); }
+.modal, .setup-body { scrollbar-color: rgba(var(--accent-rgb), .8) rgba(255, 255, 255, .05); }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: rgba(255, 255, 255, .04); border-radius: 99rem; margin: .5rem; }
+::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), .55); border-radius: 99rem; border: 3px solid transparent; background-clip: padding-box; min-height: 3rem; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+.modal { scroll-padding-block: 3rem; }
+/* Fades at the edges of a scrolled area: there is more above / below (the scroll bar itself stays sharp). */
+.scroll.more-above, .scroll.more-below { --fade-top: 0rem; --fade-bottom: 0rem;
+  -webkit-mask: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent),
+                linear-gradient(#000, #000) right / 14px 100% no-repeat;
+  mask: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent),
+        linear-gradient(#000, #000) right / 14px 100% no-repeat; }
+.scroll.more-above { --fade-top: 3rem; }
+.scroll.more-below { --fade-bottom: 4.5rem; }
+body.no-anim * { scroll-behavior: auto !important; }
+
+/* --- TV: overscan guide, screensaver --------------------------------------------------- */
+body.overscan-guide #app { outline: .35rem dashed var(--accent); outline-offset: -.35rem; }
+#saver { position: fixed; inset: 0; z-index: 200; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s; }
+#saver.on { opacity: 1; pointer-events: auto; }
+#saver .drift { position: absolute; display: flex; flex-direction: column; align-items: center; gap: .6rem; color: rgba(255,255,255,.55);
+  transition: left 8s ease-in-out, top 8s ease-in-out; }
+#saver .drift .time { font-size: 5rem; font-weight: 800; letter-spacing: .1rem; }
+#saver .drift .hint { font-size: 1rem; color: rgba(255,255,255,.3); }
+.stepper { display: inline-flex; align-items: center; gap: .9rem; font-weight: 700; min-width: 11rem; justify-content: space-between; }
+.stepper b { color: var(--accent); font-size: .8rem; opacity: .7; }
+.focused .stepper b { opacity: 1; }

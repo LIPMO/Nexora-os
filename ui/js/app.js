@@ -65,6 +65,7 @@ export const app = {
     if (focusedIndex >= 0 && items[focusedIndex]) focus(items[focusedIndex]);
     else focusFirst(root);
     renderHints(view.hints);
+    requestAnimationFrame(() => root.querySelectorAll(".scroll").forEach(updateScrollHints));
   },
 
   /** Make sure administration is unlocked (Y). Returns true when allowed. */
@@ -100,6 +101,10 @@ export const app = {
     const wp = s.theme.wallpaper.startsWith("user/") ? `/api/wallpapers/${encodeURIComponent(s.theme.wallpaper.slice(5))}` : `/static/assets/wallpaper-${s.theme.wallpaper}.svg`;
     document.getElementById("wallpaper").style.backgroundImage = `url("${wp}")`;
     document.body.classList.toggle("no-anim", !s.theme.animations);
+    const tv = s.tv || { scale: 100, overscan: 0, screensaver_min: 10 };
+    document.documentElement.style.setProperty("--ui-scale", String(tv.scale / 100));
+    document.documentElement.style.setProperty("--overscan", `${tv.overscan}vh`);
+    saver.configure(tv.screensaver_min);
     setLang(s.language);
     configure(s.controller);
   },
@@ -231,10 +236,14 @@ async function dashboardOverlay() {
 
 // --- input routing -------------------------------------------------------------------
 async function handle(action) {
+  if (saver.wake()) return;                 // the first press only wakes the screen
   const modal = topModal();
   if (action === "padconnected") { toast("Manette connectée", "Prête à jouer"); refreshStatus(); return; }
   if (action === "paddisconnected") { toast("Manette déconnectée", "", "warning"); refreshStatus(); return; }
   if (["up", "down", "left", "right"].includes(action)) {
+    const cur = focused();
+    // Steppers (◀ value ▶) take left/right for themselves instead of moving the focus.
+    if ((action === "left" || action === "right") && cur && !cur.dispatchEvent(new CustomEvent(`nx-${action}`, { cancelable: true }))) return;
     if (!move(action) && !modal && app.view && app.view.onEdge) app.view.onEdge(action);
     return;
   }
@@ -281,3 +290,44 @@ async function boot() {
 }
 
 boot();
+
+/* Fade the edges of scrollable areas when there is more content above / below (TV: no mouse wheel cue). */
+function updateScrollHints(el) {
+  if (!el.classList || !el.classList.contains("scroll")) return;
+  el.classList.toggle("more-above", el.scrollTop > 8);
+  el.classList.toggle("more-below", el.scrollTop + el.clientHeight < el.scrollHeight - 8);
+}
+document.addEventListener("scroll", (e) => updateScrollHints(e.target), true);
+window.addEventListener("resize", () => document.querySelectorAll(".scroll").forEach(updateScrollHints));
+
+/* Screensaver: black screen with a slowly drifting clock (protects OLED / plasma TVs from burn-in). */
+const saver = {
+  mins: 10, timer: null, drift: null, el: null,
+  configure(mins) { this.mins = mins; this.reset(); },
+  reset() { clearTimeout(this.timer); if (this.mins > 0) this.timer = setTimeout(() => this.show(), this.mins * 60000); },
+  show() {
+    if (!this.el) {
+      this.el = h("div", { id: "saver" }, h("div", { class: "drift" }, h("div", { class: "time" }), h("div", { class: "hint" }, "Appuyez sur une touche de la manette")));
+      document.body.append(this.el);
+    }
+    const box = this.el.firstChild;
+    const move = () => {
+      box.firstChild.textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      box.style.left = `${5 + Math.random() * 65}vw`;
+      box.style.top = `${5 + Math.random() * 70}vh`;
+    };
+    move();
+    this.drift = setInterval(move, 10000);
+    this.el.classList.add("on");
+  },
+  get on() { return !!(this.el && this.el.classList.contains("on")); },
+  wake() {
+    const was = this.on;
+    if (was) { this.el.classList.remove("on"); clearInterval(this.drift); }
+    this.reset();
+    return was;
+  },
+};
+window.addEventListener("mousemove", () => saver.wake());
+window.addEventListener("focus", () => saver.wake());
+window.nexoraSaver = saver;

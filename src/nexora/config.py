@@ -32,6 +32,8 @@ DEFAULTS: dict[str, Any] = {
     "timezone": "Europe/Paris",
     "theme": {"accent": "green", "wallpaper": "default", "animations": True},
     "home": {"tiles": list(HOME_TILES), "show_clock": True},
+    # TV: interface size (%), overscan margin (% of the screen), screensaver delay (min, 0 = off)
+    "tv": {"scale": 100, "overscan": 0, "screensaver_min": 10},
     "console": {"can_install": True, "admin_timeout_min": 10},
     "server": {"admin_enabled": True, "admin_port": 8443, "lan_only": True},
     "remote": {"ssh": False, "vnc": False, "vnc_allow_control": False},
@@ -54,6 +56,8 @@ DEFAULTS: dict[str, Any] = {
 _HOSTNAME_RE = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
 LANGUAGES = ("fr", "en")
 PROFILES = ("auto", "light", "performance")
+TV_SCALES = (80, 90, 100, 110, 120, 135, 150)
+SCREENSAVER_MIN = (0, 5, 10, 20, 30, 60)
 
 
 class SettingsError(ValueError):
@@ -93,6 +97,13 @@ def validate(s: dict) -> dict:
     dz = s["controller"]["deadzone"]
     if not isinstance(dz, (int, float)) or not (0.05 <= dz <= 0.9):
         raise SettingsError("zone morte invalide")
+    tv = s["tv"]
+    if not isinstance(tv["scale"], int) or tv["scale"] not in TV_SCALES:
+        raise SettingsError("taille d'interface invalide")
+    if not isinstance(tv["overscan"], int) or not (0 <= tv["overscan"] <= 8):
+        raise SettingsError("marge d'écran invalide (0 à 8 %)")
+    if not isinstance(tv["screensaver_min"], int) or tv["screensaver_min"] not in SCREENSAVER_MIN:
+        raise SettingsError("délai d'écran de veille invalide")
     tz = str(s["timezone"])
     if not re.match(r"^[A-Za-z_]+(/[A-Za-z0-9_+\-]+){0,2}$", tz):
         raise SettingsError("fuseau horaire invalide")

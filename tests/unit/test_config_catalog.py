@@ -69,3 +69,15 @@ def test_catalog_detects_cycles(tmp_path):
     (tmp_path / "system.json").write_text(json.dumps({"category": "system", "name": "Système", "apps": apps}))
     with pytest.raises(CatalogError):
         Catalog(tmp_path)
+
+
+def test_tv_settings_validation(tmp_path):
+    import pytest as _pt
+
+    from nexora.config import Settings, SettingsError
+    st = Settings(tmp_path / "s.json")
+    assert st.get()["tv"] == {"scale": 100, "overscan": 0, "screensaver_min": 10}
+    assert st.update({"tv": {"scale": 120, "overscan": 3, "screensaver_min": 0}})["tv"]["scale"] == 120
+    for bad in ({"scale": 101}, {"overscan": 9}, {"screensaver_min": 7}, {"overscan": "2"}):
+        with _pt.raises(SettingsError):
+            st.update({"tv": bad})

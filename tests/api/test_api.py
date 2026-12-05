@@ -313,3 +313,9 @@ def test_play_time_stats(console, session):
     stats = console.get("/api/games/stats").json()
     assert stats["total_seconds"] == 900 and stats["sessions"] == 1
     assert console.get("/api/games/recent").json()["recent"][0]["play_seconds"] == 900
+
+
+def test_tv_settings_are_personal(console):
+    setup_admin(console)
+    r = console.patch("/api/settings", json={"tv": {"scale": 135, "overscan": 2, "screensaver_min": 20}})
+    assert r.status_code == 200 and r.json()["settings"]["tv"]["overscan"] == 2

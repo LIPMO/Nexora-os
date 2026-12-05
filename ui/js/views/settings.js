@@ -6,7 +6,7 @@ import { btn, closeModal, confirmDialog, errorToast, h, keyboard, openModal, sig
 
 const SECTIONS = [
   ["personalization", "Personnalisation", "palette"], ["network", "Réseau", "wifi"], ["controller", "Manettes", "pad"], ["bluetooth", "Bluetooth", "link"],
-  ["display", "Écran", "display"], ["audio", "Audio", "audio"], ["region", "Langue et région", "info"], ["about", "À propos", "logo"],
+  ["tv", "Téléviseur", "screen"], ["display", "Écran", "display"], ["audio", "Audio", "audio"], ["region", "Langue et région", "info"], ["about", "À propos", "logo"],
 ];
 const ACCENT_NAMES = { green: "Vert NEXORA", emerald: "Émeraude", cyan: "Cyan", violet: "Violet", orange: "Orange", red: "Rouge" };
 const TILE_NAMES = { games: "Jeux", cloud: "Cloud Gaming", moonlight: "Moonlight", store: "Store", settings: "Paramètres", admin: "Administration" };
@@ -170,6 +170,33 @@ export default async function settings({ app, params }) {
           draw();
         }, { kind: "primary", ico: "search" })),
         found.length ? h("div", { class: "list" }, ...found.map(devRow)) : null,
+      ];
+    },
+
+    tv() {
+      const tv = app.settings.tv || { scale: 100, overscan: 0, screensaver_min: 10 };
+      const SCALES = [80, 90, 100, 110, 120, 135, 150], SAVER = [0, 5, 10, 20, 30, 60];
+      const step = (list, v, d) => list[Math.max(0, Math.min(list.length - 1, list.indexOf(v) + d))];
+      const set = async (patch, msg) => { if (await save({ tv: { ...tv, ...patch } }, msg)) draw(); };
+      const lr = (title, sub, value, onLeft, onRight) => {
+        const el = row(title, sub, h("span", { class: "stepper" }, h("b", {}, "◀"), h("span", {}, value), h("b", {}, "▶")), onRight);
+        el.addEventListener("nx-left", (e) => { e.preventDefault(); onLeft(); });
+        el.addEventListener("nx-right", (e) => { e.preventDefault(); onRight(); });
+        return el;
+      };
+      document.body.classList.add("overscan-guide");
+      cleanup = () => document.body.classList.remove("overscan-guide");
+      return [h("h1", {}, "Téléviseur"),
+        h("p", { class: "muted" }, "Réglez l'affichage pour votre télé : ◀ ▶ pour changer une valeur, A pour l'augmenter."),
+        h("div", { class: "list" },
+          lr("Taille de l'interface", "Plus grand pour jouer loin de l'écran", `${tv.scale} %`,
+            () => set({ scale: step(SCALES, tv.scale, -1) }, "Taille modifiée"), () => set({ scale: step(SCALES, tv.scale, 1) }, "Taille modifiée")),
+          lr("Marges de l'écran (overscan)", "Si les bords sont coupés par la télé : augmentez jusqu'à voir tout le cadre vert", `${tv.overscan} %`,
+            () => set({ overscan: Math.max(0, tv.overscan - 1) }, "Marges modifiées"), () => set({ overscan: Math.min(8, tv.overscan + 1) }, "Marges modifiées")),
+          lr("Écran de veille", "Écran noir avec horloge mobile : protège les télés OLED et plasma", tv.screensaver_min ? `${tv.screensaver_min} min` : "Désactivé",
+            () => set({ screensaver_min: step(SAVER, tv.screensaver_min, -1) }, "Écran de veille réglé"), () => set({ screensaver_min: step(SAVER, tv.screensaver_min, 1) }, "Écran de veille réglé")),
+          row("Tester l'écran de veille", "Une touche de la manette pour revenir", tag("Tester", "info"), () => window.nexoraSaver.show())),
+        h("p", { class: "muted small" }, "Le cadre vert pointillé montre les bords de l'interface pendant ce réglage. Activez aussi le mode « Jeu » de votre télé pour réduire la latence de la manette."),
       ];
     },
 

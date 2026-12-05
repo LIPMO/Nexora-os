@@ -15,7 +15,7 @@ from ..state import AppState
 
 router = APIRouter(prefix="/api")
 
-PERSONAL_KEYS = {"language", "theme", "home", "controller", "moonlight"}
+PERSONAL_KEYS = {"language", "theme", "home", "controller", "moonlight", "tv"}
 SYSTEM_SIDE_EFFECTS = {"hostname": "system.hostname", "timezone": "system.timezone"}
 
 _cache: dict = {}
