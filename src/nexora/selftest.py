@@ -153,7 +153,11 @@ def main() -> int:
     emit("RESULT=" + ("PASS" if ok else "FAIL"))
     if "nexora.selftest.poweroff" in cmdline:
         delay = next((a.split("=", 1)[1] for a in cmdline.split() if a.startswith("nexora.selftest.poweroff=")), "0")
-        subprocess.Popen(["/bin/sh", "-c", f"sleep {int(delay) if delay.isdigit() else 0}; sync; systemctl poweroff"])
+        # A transient timer outlives this oneshot unit (a child process would be killed with its cgroup).
+        secs = max(1, int(delay) if delay.isdigit() else 1)
+        subprocess.run(["sync"])
+        subprocess.run(["systemd-run", "--no-block", f"--on-active={secs}", "--unit=nexora-selftest-poweroff",
+                        "/bin/systemctl", "poweroff"])
     return 0 if ok else 1
 
 
