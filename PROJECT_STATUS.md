@@ -47,7 +47,8 @@ Non commencée · En développement · Implémentée · Testée (automatiquement
 | Réseau | Appairage Bluetooth (manettes, casques) depuis l'interface | Implémentée (testée avec bluetoothctl simulé) — En attente de test physique |
 | Réseau | Ethernet, Wi-Fi (secret jamais sur la ligne de commande), DNS, diagnostic | Testée (unitaires) ; Ethernet fonctionnel en VM — Wi-Fi en attente de test physique |
 | Admin | Panneau d'administration TV et dashboard : services, disques, journaux, comptes | Testée (Playwright) |
-| Sauvegardes | Automatiques et manuelles, SHA-256, restauration sûre, conservation de la dernière sauvegarde valide, export | Testée (unitaires et API) |
+| Sauvegardes | Automatiques toutes les 3 h (ignorées sans changement) et manuelles, SHA-256, restauration sûre, sauvegardes manuelles jamais supprimées automatiquement, export | Testée (unitaires et API) |
+| Sauvegardes | Écriture rapide : données sur la clé en ~3 s, sauvegarde de jeu RetroArch toutes les 10 s, sync à la fermeture d'un jeu | Implémentée (configuration testée) — En attente de test de coupure de courant sur matériel physique |
 | Mises à jour | Vérifications préalables, sauvegarde, dist-upgrade, réparation | Implémentée (logique testée avec simulation) — En attente de test réel |
 | Sécurité | scrypt, sessions, verrouillage, CSRF, CSP, nftables, séparation des privilèges | Testée (unitaires, API, VM pour le pare-feu) |
 | Matériel | GT 710 (nouveau) | Limitée matériellement (pas de reclocking) — En attente de test physique |
@@ -72,7 +73,6 @@ Voir `out/vm-test/summary.txt` après `scripts/test-vm.sh`.
 ## Prochaines tâches
 
 1. Tests sur matériel physique (voir [docs/TESTING.md](docs/TESTING.md)) : GT 710, manettes, Wi-Fi, clé réelle, coupure de courant.
-2. Test VM de la clé Live elle-même en UEFI + Secure Boot (le disque installé l'est déjà).
-3. Test réel d'installation Store dans la VM (réseau), Moonlight avec un hôte Sunshine.
-4. Test physique de l'appairage Bluetooth (manette Xbox Series, casque).
-5. Traduction anglaise complète, persistance chiffrée (LUKS) en option.
+2. Test réel d'installation Store dans la VM (réseau), Moonlight avec un hôte Sunshine.
+3. Test physique de l'appairage Bluetooth (manette Xbox Series, casque).
+4. Traduction anglaise complète, persistance chiffrée (LUKS) en option.

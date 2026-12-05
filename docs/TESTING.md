@@ -7,7 +7,7 @@ NEXORA distingue trois niveaux de tests. **Seuls les deux premiers sont réalis�
 | Suite | Commande | Contenu |
 |---|---|---|
 | Lint | `ruff check .`, `shellcheck`, `node --check`, validation JSON | Qualité et sécurité du code (règles Bandit `S` incluses) |
-| Unitaires et API | `pytest -q` | 158 tests, détaillés ci-dessous |
+| Unitaires et API | `pytest -q` | 167 tests, détaillés ci-dessous |
 | Interface (end-to-end) | `scripts/test-ui.sh` | Chromium piloté par Playwright, au clavier comme une manette |
 | Paquet | job `package` | Construction de `nexora-core.deb`, installation dans Debian 13 propre, démarrage de l'API |
 
