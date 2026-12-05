@@ -1,0 +1,316 @@
+{
+ "category": "internet",
+ "name": "Internet",
+ "apps": [
+  {
+   "id": "firefox-flatpak",
+   "name": "Firefox",
+   "summary": "Firefox, dernière version (Flathub).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.mozilla.firefox"
+   },
+   "license": "MPL-2.0",
+   "homepage": "https://www.mozilla.org/firefox/",
+   "size_mb": 333,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.mozilla.firefox",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "internet",
+   "description": "Firefox, dernière version (Flathub)."
+  },
+  {
+   "id": "brave",
+   "name": "Brave",
+   "summary": "Navigateur avec blocage des publicités intégré.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.brave.Browser"
+   },
+   "license": "MPL-2.0",
+   "homepage": "https://brave.com",
+   "size_mb": 514,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.brave.Browser",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "internet",
+   "description": "Navigateur avec blocage des publicités intégré."
+  },
+  {
+   "id": "chrome",
+   "name": "Google Chrome",
+   "summary": "Google Chrome.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.google.Chrome"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://chrome.google.com/",
+   "size_mb": 177,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.google.Chrome",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "internet",
+   "description": "Google Chrome."
+  },
+  {
+   "id": "edge",
+   "name": "Microsoft Edge",
+   "summary": "Microsoft Edge : meilleure qualité d'image sur Xbox Cloud Gaming.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.microsoft.Edge"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://www.microsoft.com/en-us/edge/",
+   "size_mb": 230,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.microsoft.Edge",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "internet",
+   "description": "Microsoft Edge : meilleure qualité d'image sur Xbox Cloud Gaming."
+  },
+  {
+   "id": "qbittorrent",
+   "name": "qBittorrent",
+   "summary": "Client BitTorrent libre et sans publicité.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.qbittorrent.qBittorrent"
+   },
+   "license": "GPL-3.0-or-later and OpenSSL",
+   "homepage": "https://www.qbittorrent.org/",
+   "size_mb": 25,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.qbittorrent.qBittorrent",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Téléchargez uniquement des contenus libres ou dont vous avez les droits."
+   },
+   "category": "internet",
+   "description": "Client BitTorrent libre et sans publicité."
+  },
+  {
+   "id": "transmission",
+   "name": "Transmission",
+   "summary": "Client BitTorrent léger.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "transmission-gtk"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/transmission-gtk",
+   "size_mb": 5,
+   "launch": {
+    "type": "command",
+    "command": [
+     "transmission-gtk"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Téléchargez uniquement des contenus libres ou dont vous avez les droits."
+   },
+   "category": "internet",
+   "description": "Client BitTorrent léger."
+  },
+  {
+   "id": "localsend",
+   "name": "LocalSend",
+   "summary": "Partage de fichiers avec vos téléphones et PC du réseau local.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.localsend.localsend_app"
+   },
+   "license": "Apache-2.0",
+   "homepage": "https://localsend.org/",
+   "size_mb": 55,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.localsend.localsend_app",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "internet",
+   "description": "Partage de fichiers avec vos téléphones et PC du réseau local.",
+   "featured": true
+  },
+  {
+   "id": "nextcloud",
+   "name": "Nextcloud Desktop Client",
+   "summary": "Synchronisation avec votre serveur Nextcloud.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.nextcloud.desktopclient.nextcloud"
+   },
+   "license": "GPL-2.0+",
+   "homepage": "https://nextcloud.com",
+   "size_mb": 28,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.nextcloud.desktopclient.nextcloud",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "internet",
+   "description": "Synchronisation avec votre serveur Nextcloud."
+  },
+  {
+   "id": "filezilla",
+   "name": "FileZilla",
+   "summary": "Client FTP et SFTP.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.filezillaproject.Filezilla"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://filezilla-project.org/",
+   "size_mb": 35,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.filezillaproject.Filezilla",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "internet",
+   "description": "Client FTP et SFTP."
+  },
+  {
+   "id": "rustdesk",
+   "name": "RustDesk",
+   "summary": "Bureau à distance libre.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.rustdesk.RustDesk"
+   },
+   "license": "AGPL-3.0-only",
+   "homepage": "https://rustdesk.com",
+   "size_mb": 87,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.rustdesk.RustDesk",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any",
+    "notes": "Prise en main à distance : ne l'acceptez que de personnes de confiance."
+   },
+   "category": "internet",
+   "description": "Bureau à distance libre."
+  },
+  {
+   "id": "remmina",
+   "name": "Remmina",
+   "summary": "Client bureau à distance RDP, VNC et SSH.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.remmina.Remmina"
+   },
+   "license": "GPL-2.0+",
+   "homepage": "https://www.remmina.org/",
+   "size_mb": 28,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.remmina.Remmina",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "internet",
+   "description": "Client bureau à distance RDP, VNC et SSH."
+  }
+ ]
+}

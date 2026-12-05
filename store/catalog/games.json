@@ -1,0 +1,841 @@
+{
+ "category": "games",
+ "name": "Jeux gratuits",
+ "apps": [
+  {
+   "id": "supertuxkart",
+   "name": "SuperTuxKart",
+   "summary": "Course de karts en 3D, jusqu'à 4 joueurs en écran partagé.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.supertuxkart.SuperTuxKart"
+   },
+   "license": "GPL-3.0+",
+   "homepage": "https://supertuxkart.net",
+   "size_mb": 792,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.supertuxkart.SuperTuxKart",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl3",
+    "notes": "Réglages graphiques bas recommandés sur GT 710."
+   },
+   "category": "games",
+   "description": "Course de karts en 3D, jusqu'à 4 joueurs en écran partagé.",
+   "featured": true
+  },
+  {
+   "id": "zeroad",
+   "name": "0 A.D.",
+   "summary": "0 A.D. : stratégie en temps réel historique.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.play0ad.zeroad"
+   },
+   "license": "GPL-2.0+ and CC-BY-SA",
+   "homepage": "https://play0ad.com/",
+   "size_mb": 3519,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.play0ad.zeroad",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Parties moyennes fluides en réglages bas."
+   },
+   "category": "games",
+   "description": "0 A.D. : stratégie en temps réel historique."
+  },
+  {
+   "id": "xonotic",
+   "name": "Xonotic",
+   "summary": "FPS arène rapide, en ligne ou contre des bots.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.xonotic.Xonotic"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://xonotic.org",
+   "size_mb": 1163,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.xonotic.Xonotic",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl3"
+   },
+   "category": "games",
+   "description": "FPS arène rapide, en ligne ou contre des bots."
+  },
+  {
+   "id": "luanti",
+   "name": "Luanti",
+   "summary": "Luanti (ex-Minetest) : jeu de construction en blocs, multijoueur.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.luanti.luanti"
+   },
+   "license": "LGPL-2.1+ AND CC-BY-SA-3.0 AND MIT AND Apache-2.0",
+   "homepage": "https://www.luanti.org",
+   "size_mb": 27,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.luanti.luanti",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Luanti (ex-Minetest) : jeu de construction en blocs, multijoueur.",
+   "featured": true
+  },
+  {
+   "id": "openttd",
+   "name": "OpenTTD",
+   "summary": "Simulation de transports inspirée de Transport Tycoon Deluxe.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.openttd.OpenTTD"
+   },
+   "license": "GPL-2.0-only",
+   "homepage": "https://www.openttd.org",
+   "size_mb": 192,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.openttd.OpenTTD",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "games",
+   "description": "Simulation de transports inspirée de Transport Tycoon Deluxe."
+  },
+  {
+   "id": "wesnoth",
+   "name": "Battle for Wesnoth",
+   "summary": "Battle for Wesnoth : stratégie au tour par tour fantastique.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.wesnoth.Wesnoth"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://www.wesnoth.org",
+   "size_mb": 614,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.wesnoth.Wesnoth",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "games",
+   "description": "Battle for Wesnoth : stratégie au tour par tour fantastique."
+  },
+  {
+   "id": "supertux",
+   "name": "SuperTux",
+   "summary": "Plateforme 2D classique avec Tux.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.supertuxproject.SuperTux"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://www.supertux.org",
+   "size_mb": 358,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.supertuxproject.SuperTux",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Plateforme 2D classique avec Tux."
+  },
+  {
+   "id": "extremetuxracer",
+   "name": "Extreme Tux Racer",
+   "summary": "Descente à toute vitesse sur la glace.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.sourceforge.ExtremeTuxRacer"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://extremetuxracer.sourceforge.net/",
+   "size_mb": 47,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.sourceforge.ExtremeTuxRacer",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Descente à toute vitesse sur la glace."
+  },
+  {
+   "id": "hedgewars",
+   "name": "Hedgewars",
+   "summary": "Stratégie et artillerie au tour par tour, à plusieurs.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.hedgewars.Hedgewars"
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://hedgewars.org/",
+   "size_mb": 189,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.hedgewars.Hedgewars",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Stratégie et artillerie au tour par tour, à plusieurs."
+  },
+  {
+   "id": "openra",
+   "name": "OpenRA",
+   "summary": "Command & Conquer, Red Alert et Dune 2000 modernisés.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.openra.OpenRA"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://www.openra.net",
+   "size_mb": 124,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.openra.OpenRA",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl2",
+    "notes": "Télécharge les données de jeu gratuites au premier lancement."
+   },
+   "category": "games",
+   "description": "Command & Conquer, Red Alert et Dune 2000 modernisés."
+  },
+  {
+   "id": "mindustry",
+   "name": "Mindustry",
+   "summary": "Tower defense et automatisation industrielle.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.github.Anuken.Mindustry"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://mindustrygame.github.io/",
+   "size_mb": 294,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.github.Anuken.Mindustry",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Tower defense et automatisation industrielle."
+  },
+  {
+   "id": "veloren",
+   "name": "Airshipper",
+   "summary": "Veloren : RPG multijoueur en voxels (lanceur Airshipper).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.veloren.airshipper"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://veloren.net",
+   "size_mb": 35,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.veloren.airshipper",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "vulkan",
+    "notes": "Exigeant pour une GT 710."
+   },
+   "category": "games",
+   "description": "Veloren : RPG multijoueur en voxels (lanceur Airshipper)."
+  },
+  {
+   "id": "endless-sky",
+   "name": "Endless Sky",
+   "summary": "Exploration spatiale, commerce et combat en 2D.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.github.endless_sky.endless_sky"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://endless-sky.github.io/",
+   "size_mb": 411,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.github.endless_sky.endless_sky",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl3"
+   },
+   "category": "games",
+   "description": "Exploration spatiale, commerce et combat en 2D."
+  },
+  {
+   "id": "ddnet",
+   "name": "DDNet",
+   "summary": "DDraceNetwork : course coopérative inspirée de Teeworlds.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "tw.ddnet.ddnet"
+   },
+   "license": "Zlib",
+   "homepage": "https://ddnet.org/",
+   "size_mb": 109,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "tw.ddnet.ddnet",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "DDraceNetwork : course coopérative inspirée de Teeworlds."
+  },
+  {
+   "id": "teeworlds",
+   "name": "Teeworlds",
+   "summary": "Jeu de tir 2D multijoueur nerveux.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.teeworlds.Teeworlds"
+   },
+   "license": "Zlib and CC-BY-SA-3.0",
+   "homepage": "https://www.teeworlds.com",
+   "size_mb": 15,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.teeworlds.Teeworlds",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Jeu de tir 2D multijoueur nerveux."
+  },
+  {
+   "id": "openrct2",
+   "name": "OpenRCT2",
+   "summary": "Réimplémentation de RollerCoaster Tycoon 2 (fichiers du jeu original requis).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.openrct2.OpenRCT2"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://openrct2.io/",
+   "size_mb": 116,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.openrct2.OpenRCT2",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "games",
+   "description": "Réimplémentation de RollerCoaster Tycoon 2 (fichiers du jeu original requis)."
+  },
+  {
+   "id": "openmw",
+   "name": "OpenMW",
+   "summary": "Moteur libre pour Morrowind (données du jeu original requises).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.openmw.OpenMW"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://openmw.org",
+   "size_mb": 127,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.openmw.OpenMW",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3"
+   },
+   "category": "games",
+   "description": "Moteur libre pour Morrowind (données du jeu original requises)."
+  },
+  {
+   "id": "srb2",
+   "name": "Sonic Robo Blast 2",
+   "summary": "Sonic Robo Blast 2 : plateforme 3D façon Sonic, gratuit.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.srb2.SRB2"
+   },
+   "license": "GPL-2.0+",
+   "homepage": "https://www.srb2.org",
+   "size_mb": 203,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.srb2.SRB2",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Sonic Robo Blast 2 : plateforme 3D façon Sonic, gratuit."
+  },
+  {
+   "id": "pioneer",
+   "name": "Pioneer",
+   "summary": "Simulation spatiale ouverte : commerce, missions, combats.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.pioneerspacesim.Pioneer"
+   },
+   "license": "GPL-3.0-only",
+   "homepage": "https://pioneerspacesim.net/",
+   "size_mb": 1165,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.pioneerspacesim.Pioneer",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3"
+   },
+   "category": "games",
+   "description": "Simulation spatiale ouverte : commerce, missions, combats."
+  },
+  {
+   "id": "armagetron",
+   "name": "Armagetron Advanced",
+   "summary": "Motos de lumière façon Tron, multijoueur.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.armagetronad.ArmagetronAdvanced"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://www.armagetronad.org",
+   "size_mb": 8,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.armagetronad.ArmagetronAdvanced",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Motos de lumière façon Tron, multijoueur."
+  },
+  {
+   "id": "xmoto",
+   "name": "X-Moto",
+   "summary": "Trial moto 2D basé sur la physique.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.tuxfamily.XMoto"
+   },
+   "license": "GPL-2.0+",
+   "homepage": "https://xmoto.org",
+   "size_mb": 72,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.tuxfamily.XMoto",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Trial moto 2D basé sur la physique."
+  },
+  {
+   "id": "speed-dreams",
+   "name": "Speed Dreams",
+   "summary": "Simulation de course automobile.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.speed_dreams.SpeedDreams"
+   },
+   "license": "GPL-2.0+ and GPL-3.0",
+   "homepage": "https://www.speed-dreams.net",
+   "size_mb": 201,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.speed_dreams.SpeedDreams",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Réglages bas sur GT 710."
+   },
+   "category": "games",
+   "description": "Simulation de course automobile."
+  },
+  {
+   "id": "frozen-bubble",
+   "name": "Frozen Bubble",
+   "summary": "Puzzle de bulles colorées, à deux en local.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.frozen_bubble.frozen-bubble"
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://frozen-bubble.sourceforge.net/",
+   "size_mb": 98,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.frozen_bubble.frozen-bubble",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "games",
+   "description": "Puzzle de bulles colorées, à deux en local."
+  },
+  {
+   "id": "neverball",
+   "name": "Neverball",
+   "summary": "Guidez une bille en inclinant le plateau.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.neverball.Neverball"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://neverball.org/",
+   "size_mb": 249,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.neverball.Neverball",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Guidez une bille en inclinant le plateau."
+  },
+  {
+   "id": "pingus",
+   "name": "Pingus",
+   "summary": "Guidez les pingouins jusqu'à la sortie, façon Lemmings.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "pingus"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/pingus",
+   "size_mb": 2,
+   "launch": {
+    "type": "command",
+    "command": [
+     "pingus"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "games",
+   "description": "Guidez les pingouins jusqu'à la sortie, façon Lemmings."
+  },
+  {
+   "id": "chromium-bsu",
+   "name": "Chromium B.S.U.",
+   "summary": "Shoot'em up spatial à défilement vertical.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "chromium-bsu"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/chromium-bsu",
+   "size_mb": 1,
+   "launch": {
+    "type": "command",
+    "command": [
+     "chromium-bsu"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Shoot'em up spatial à défilement vertical."
+  },
+  {
+   "id": "solarwolf",
+   "name": "SolarWolf",
+   "summary": "Arcade rétro : récupérez les cases en évitant les tirs.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "solarwolf"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/solarwolf",
+   "size_mb": 2,
+   "launch": {
+    "type": "command",
+    "command": [
+     "solarwolf"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "games",
+   "description": "Arcade rétro : récupérez les cases en évitant les tirs."
+  },
+  {
+   "id": "neverputt",
+   "name": "Neverputt",
+   "summary": "Mini-golf en 3D, de 1 à 4 joueurs.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "neverputt"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/neverputt",
+   "size_mb": 1,
+   "launch": {
+    "type": "command",
+    "command": [
+     "neverputt"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "opengl2"
+   },
+   "category": "games",
+   "description": "Mini-golf en 3D, de 1 à 4 joueurs."
+  },
+  {
+   "id": "warzone2100",
+   "name": "Warzone 2100",
+   "summary": "Stratégie en temps réel post-apocalyptique.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "warzone2100"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/warzone2100",
+   "size_mb": 15,
+   "launch": {
+    "type": "command",
+    "command": [
+     "warzone2100"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl3"
+   },
+   "category": "games",
+   "description": "Stratégie en temps réel post-apocalyptique."
+  },
+  {
+   "id": "freeciv",
+   "name": "Freeciv",
+   "summary": "Construisez une civilisation, de l'âge de pierre à l'espace.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "freeciv-client-gtk3"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/freeciv-client-gtk3",
+   "size_mb": 2,
+   "launch": {
+    "type": "command",
+    "command": [
+     "freeciv-gtk3.22"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "games",
+   "description": "Construisez une civilisation, de l'âge de pierre à l'espace."
+  }
+ ]
+}

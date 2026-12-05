@@ -5,7 +5,7 @@ import { connectedPads, rawPad } from "../input.js";
 import { btn, closeModal, confirmDialog, errorToast, h, keyboard, openModal, signal, tag, toast } from "../ui.js";
 
 const SECTIONS = [
-  ["personalization", "Personnalisation", "palette"], ["network", "Réseau", "wifi"], ["controller", "Manettes", "pad"],
+  ["personalization", "Personnalisation", "palette"], ["network", "Réseau", "wifi"], ["controller", "Manettes", "pad"], ["bluetooth", "Bluetooth", "link"],
   ["display", "Écran", "display"], ["audio", "Audio", "audio"], ["region", "Langue et région", "info"], ["about", "À propos", "logo"],
 ];
 const ACCENT_NAMES = { green: "Vert NEXORA", emerald: "Émeraude", cyan: "Cyan", violet: "Violet", orange: "Orange", red: "Rouge" };
@@ -119,7 +119,57 @@ export default async function settings({ app, params }) {
             const steps = [0.2, 0.25, 0.35, 0.45, 0.55]; const next = steps[(steps.indexOf(s.deadzone) + 1) % steps.length] || 0.35;
             await save({ controller: { deadzone: next } }); draw();
           })),
-        h("p", { class: "muted small" }, "Dans les jeux, RetroArch utilise ses profils automatiques (xpad Xbox 360/One/Series fournis). Manettes Bluetooth : appairage depuis Administration → Services → Bluetooth puis via bluetoothctl (SSH)."),
+        h("p", { class: "muted small" }, "Dans les jeux, RetroArch utilise ses profils automatiques (xpad Xbox 360/One/Series fournis). Manettes sans fil : section Bluetooth."),
+      ];
+    },
+
+    async bluetooth() {
+      let b;
+      try { b = await api.get("/api/network/bluetooth"); } catch (e) { return [h("h1", {}, "Bluetooth"), h("p", { class: "muted" }, e.message)]; }
+      if (!b.available) return [h("h1", {}, "Bluetooth"), h("p", {}, `Bluetooth indisponible : ${b.reason}.`),
+        h("p", { class: "muted small" }, "Un adaptateur USB Bluetooth 5.0 compatible Linux suffit. L'adaptateur sans fil Xbox (dongle Microsoft) n'est pas pris en charge.")];
+      const kindIcon = { controller: "🎮", audio: "🎧", input: "⌨️", other: "•" };
+      const devRow = (d) => row(`${kindIcon[d.kind] || "•"} ${d.name}`,
+        `${d.mac}${d.battery != null ? ` · batterie ${d.battery} %` : ""}`,
+        d.connected ? tag("Connecté", "ok") : d.paired ? tag("Appairé", "info") : tag("Appairer", ""),
+        () => deviceMenu(d));
+      const deviceMenu = async (d) => {
+        if (!d.paired) {
+          toast("Appairage…", `${d.name} — gardez l'appareil en mode appairage`, "info", 8000);
+          try { const r = await api.post(`/api/network/bluetooth/devices/${d.mac}/pair`); toast(r.connected ? "Connecté" : "Appairé", d.name); }
+          catch (e) { errorToast(e, d.name); }
+          return draw();
+        }
+        let entry;
+        const act = async (op, label) => {
+          closeModal(entry);
+          if (op === "remove" && !(await confirmDialog("Oublier l'appareil", `Oublier ${d.name} ? Il faudra l'appairer à nouveau.`, { ok: "Oublier", danger: true }))) return;
+          try { await api.post(`/api/network/bluetooth/devices/${d.mac}/${op}`); toast(label, d.name); } catch (e) { errorToast(e, d.name); }
+          draw();
+        };
+        entry = openModal([h("h2", {}, d.name), h("p", { class: "muted" }, d.mac),
+          h("div", { class: "btn-row" },
+            d.connected ? btn("Déconnecter", () => act("disconnect", "Déconnecté"), { def: true }) : btn("Connecter", () => act("connect", "Connecté"), { kind: "primary", def: true }),
+            btn("Oublier", () => act("remove", "Oublié"), { kind: "danger", ico: "trash" }),
+            btn("Fermer", () => closeModal(entry)))], { small: true });
+      };
+      const paired = b.devices.filter(d => d.paired), found = b.devices.filter(d => !d.paired);
+      return [
+        h("h1", {}, "Bluetooth"),
+        h("div", { class: "list" }, row("Bluetooth", b.powered ? "Activé" : "Désactivé", toggle(b.powered), async () => {
+          try { await api.post("/api/network/bluetooth/power", { enabled: !b.powered }); } catch (e) { errorToast(e); } draw();
+        })),
+        h("h2", {}, "Appareils appairés"),
+        paired.length ? h("div", { class: "list" }, ...paired.map(devRow)) : h("p", { class: "muted" }, "Aucun appareil appairé."),
+        h("h2", {}, "Ajouter un appareil"),
+        h("p", { class: "muted small" }, "Manette Xbox : allumez-la, puis maintenez le petit bouton d'appairage (sur le dessus) jusqu'à ce que le logo clignote rapidement. Lancez ensuite la recherche."),
+        h("div", { class: "btn-row" }, btn("Rechercher (12 s)", async (ev) => {
+          const el = ev && ev.currentTarget; if (el) el.disabled = true;
+          toast("Recherche Bluetooth…", "12 secondes", "info");
+          try { await api.post("/api/network/bluetooth/scan"); } catch (e) { errorToast(e); }
+          draw();
+        }, { kind: "primary", ico: "search" })),
+        found.length ? h("div", { class: "list" }, ...found.map(devRow)) : null,
       ];
     },
 

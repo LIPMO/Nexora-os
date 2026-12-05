@@ -29,13 +29,16 @@ def _decorate(st: AppState, app: dict, state_map: dict) -> dict:
 
 
 @router.get("/catalog")
-def catalog(q: str = "", category: str | None = None, installed_only: bool = False,
+def catalog(q: str = "", category: str | None = None, installed_only: bool = False, featured: bool = False,
             p: Principal = Depends(require("read")), st: AppState = Depends(state)):
     sm = installed(st)
-    apps = [_decorate(st, a, sm) for a in st.catalog.search(q, category)]
+    apps = [_decorate(st, a, sm) for a in st.catalog.search(q, category, featured)]
     if installed_only:
         apps = [a for a in apps if a["installed"]]
-    return {"apps": apps, "categories": st.catalog.categories}
+    counts: dict[str, int] = {}
+    for a in st.catalog.apps.values():
+        counts[a["category"]] = counts.get(a["category"], 0) + 1
+    return {"apps": apps, "categories": st.catalog.categories, "counts": counts, "total": len(st.catalog.apps)}
 
 
 @router.get("/apps/{app_id}")

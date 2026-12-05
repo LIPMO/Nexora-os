@@ -85,6 +85,247 @@
    "category": "administration",
    "description": "Résumé matériel et système.",
    "requires": []
+  },
+  {
+   "id": "mission-center",
+   "name": "Mission Center",
+   "summary": "Moniteur système : CPU, RAM, disques, GPU.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.missioncenter.MissionCenter"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://missioncenter.io",
+   "size_mb": 32,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.missioncenter.MissionCenter",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "administration",
+   "description": "Moniteur système : CPU, RAM, disques, GPU."
+  },
+  {
+   "id": "resources",
+   "name": "Resources",
+   "summary": "Moniteur de ressources et de processus.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.nokyan.Resources"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://apps.gnome.org/app/net.nokyan.Resources/",
+   "size_mb": 10,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.nokyan.Resources",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "administration",
+   "description": "Moniteur de ressources et de processus."
+  },
+  {
+   "id": "baobab",
+   "name": "Disk Usage Analyzer",
+   "summary": "Analyse de l'espace disque occupé.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.gnome.baobab"
+   },
+   "license": "GPL-2.0+",
+   "homepage": "https://apps.gnome.org/Baobab/",
+   "size_mb": 2,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.gnome.baobab",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "administration",
+   "description": "Analyse de l'espace disque occupé."
+  },
+  {
+   "id": "flatseal",
+   "name": "Flatseal",
+   "summary": "Gère les permissions des applications Flatpak.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.github.tchx84.Flatseal"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://github.com/tchx84/flatseal",
+   "size_mb": 1,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.github.tchx84.Flatseal",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "administration",
+   "description": "Gère les permissions des applications Flatpak."
+  },
+  {
+   "id": "warehouse",
+   "name": "Warehouse",
+   "summary": "Gère les applications Flatpak installées, leurs données et versions.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.github.flattool.Warehouse"
+   },
+   "license": "GPL-3.0-only",
+   "homepage": "https://github.com/flattool/warehouse",
+   "size_mb": 1,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.github.flattool.Warehouse",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "administration",
+   "description": "Gère les applications Flatpak installées, leurs données et versions."
+  },
+  {
+   "id": "flatsweep",
+   "name": "Flatsweep",
+   "summary": "Supprime les restes d'applications Flatpak désinstallées.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.github.giantpinkrobots.flatsweep"
+   },
+   "license": "MPL-2.0",
+   "homepage": "https://github.com/giantpinkrobots/flatsweep",
+   "size_mb": 1,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.github.giantpinkrobots.flatsweep",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "administration",
+   "description": "Supprime les restes d'applications Flatpak désinstallées."
+  },
+  {
+   "id": "pavucontrol",
+   "name": "PulseAudio Volume Control",
+   "summary": "Réglage fin du son : sorties, entrées, volume par application.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "pavucontrol"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/pavucontrol",
+   "size_mb": 1,
+   "launch": {
+    "type": "command",
+    "command": [
+     "pavucontrol"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "administration",
+   "description": "Réglage fin du son : sorties, entrées, volume par application."
+  },
+  {
+   "id": "glances",
+   "name": "Glances",
+   "summary": "Supervision système complète dans le terminal.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "glances"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/glances",
+   "size_mb": 1,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Utilisable depuis le terminal SSH."
+   },
+   "category": "administration",
+   "description": "Supervision système complète dans le terminal."
+  },
+  {
+   "id": "hw-diagnostics",
+   "name": "Diagnostic matériel",
+   "summary": "Diagnostic matériel : inxi, capteurs, SMART (lecture), test de charge, consommation.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "inxi",
+     "lm-sensors",
+     "smartmontools",
+     "s-tui",
+     "stress-ng",
+     "powertop"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/inxi",
+   "size_mb": 18,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Utilisables depuis le terminal SSH. SMART ne fait que lire l'état des disques."
+   },
+   "category": "administration",
+   "description": "Diagnostic matériel : inxi, capteurs, SMART (lecture), test de charge, consommation."
   }
  ]
 }

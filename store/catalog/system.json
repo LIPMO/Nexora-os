@@ -65,6 +65,32 @@
    "category": "system",
    "description": "Source d'applications Flatpak signées (préconfigurée).",
    "requires": []
+  },
+  {
+   "id": "blueman",
+   "name": "Blueman",
+   "summary": "Gestionnaire Bluetooth avancé (l'appairage des manettes se fait aussi dans Paramètres).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "blueman"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/blueman",
+   "size_mb": 4,
+   "launch": {
+    "type": "command",
+    "command": [
+     "blueman-manager"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "system",
+   "description": "Gestionnaire Bluetooth avancé (l'appairage des manettes se fait aussi dans Paramètres)."
   }
  ]
 }

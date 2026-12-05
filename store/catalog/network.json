@@ -106,6 +106,73 @@
    "category": "network",
    "description": "Synchronisation pair-à-pair des sauvegardes de jeux.",
    "requires": []
+  },
+  {
+   "id": "net-diagnostics",
+   "name": "Diagnostic réseau",
+   "summary": "Diagnostic réseau : scan du réseau local, débit par connexion, Wi-Fi.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "nmap",
+     "iftop",
+     "nethogs",
+     "tcpdump",
+     "wavemon"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/nmap",
+   "size_mb": 6,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Utilisez nmap uniquement sur votre propre réseau."
+   },
+   "category": "network",
+   "description": "Diagnostic réseau : scan du réseau local, débit par connexion, Wi-Fi."
+  },
+  {
+   "id": "rclone",
+   "name": "rclone",
+   "summary": "Synchronisation avec les stockages cloud (Drive, OneDrive, S3…).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "rclone"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/rclone",
+   "size_mb": 58,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Utilisable depuis le terminal SSH."
+   },
+   "category": "network",
+   "description": "Synchronisation avec les stockages cloud (Drive, OneDrive, S3…)."
+  },
+  {
+   "id": "aria2",
+   "name": "aria2",
+   "summary": "Téléchargeur rapide multi-sources en ligne de commande.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "aria2"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/aria2",
+   "size_mb": 1,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Utilisable depuis le terminal SSH."
+   },
+   "category": "network",
+   "description": "Téléchargeur rapide multi-sources en ligne de commande."
   }
  ]
 }

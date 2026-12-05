@@ -43,6 +43,28 @@
    "category": "personalization",
    "description": "Polices Google Noto pour l'affichage de toutes les langues.",
    "requires": []
+  },
+  {
+   "id": "fun-cli",
+   "name": "Effets terminal",
+   "summary": "cmatrix et cava : effets visuels pour le terminal.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "cmatrix",
+     "cava"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/cmatrix",
+   "size_mb": 1,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Utilisables depuis le terminal SSH."
+   },
+   "category": "personalization",
+   "description": "cmatrix et cava : effets visuels pour le terminal."
   }
  ]
 }

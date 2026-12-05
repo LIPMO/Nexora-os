@@ -292,3 +292,10 @@ def test_install_endpoint_during_first_boot(console):
     assert console.post("/api/system/install", json={**body, "confirm_text": "effacer", "size": "1"}).status_code == 400
     r = console.post("/api/system/install", json={**body, "confirm_text": "effacer"})
     assert r.status_code == 200 and r.json()["kind"] == "install"
+
+
+def test_bluetooth_endpoints(console):
+    r = console.get("/api/network/bluetooth")
+    assert r.status_code == 200 and "devices" in r.json()
+    assert console.post("/api/network/bluetooth/devices/AA:BB:CC:DD:EE:FF/format").status_code == 404
+    assert console.post("/api/network/bluetooth/devices/not-a-mac/pair").status_code >= 400

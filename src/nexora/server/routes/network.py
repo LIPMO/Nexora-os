@@ -18,6 +18,30 @@ class WifiIn(BaseModel):
     hidden: bool = False
 
 
+@router.get("/bluetooth")
+def bluetooth_status(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
+    return st.helper.call("bluetooth.status", {}, timeout=60)
+
+
+@router.post("/bluetooth/power")
+def bluetooth_power(body: dict = Body(...), p: Principal = Depends(require("network.manage")), st: AppState = Depends(state)):
+    if not isinstance(body.get("enabled"), bool):
+        raise HTTPException(400, "enabled attendu")
+    return st.helper.call("bluetooth.power", {"enabled": body["enabled"]})
+
+
+@router.post("/bluetooth/scan")
+def bluetooth_scan(p: Principal = Depends(require("network.manage")), st: AppState = Depends(state)):
+    return st.helper.call("bluetooth.scan", {"seconds": 12}, timeout=90)
+
+
+@router.post("/bluetooth/devices/{mac}/{op}")
+def bluetooth_device(mac: str, op: str, p: Principal = Depends(require("network.manage")), st: AppState = Depends(state)):
+    if op not in ("pair", "connect", "disconnect", "remove"):
+        raise HTTPException(404, "opération inconnue")
+    return st.helper.call("bluetooth.device", {"op": op, "mac": mac}, timeout=90)
+
+
 @router.get("/status")
 def status(p: Principal = Depends(require("read")), st: AppState = Depends(state)):
     return nm.status(st.ctx)

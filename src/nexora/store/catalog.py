@@ -14,7 +14,13 @@ from pathlib import Path
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
 PKG_RE = re.compile(r"^[a-z0-9][a-z0-9+.\-]{1,80}$")
 FLATPAK_RE = re.compile(r"^[A-Za-z0-9_\-]+(\.[A-Za-z0-9_\-]+){2,}$")
-CATEGORIES = ["gaming", "emulators", "network", "administration", "utilities", "system", "personalization"]
+CATEGORIES = ["gaming", "games", "emulators", "multimedia", "creation", "communication", "internet",
+              "network", "administration", "utilities", "system", "personalization"]
+
+
+def _fold(text: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
 
 
 class CatalogError(ValueError):
@@ -74,7 +80,9 @@ class Catalog:
             for dep in app.get("requires", []):
                 if dep not in apps:
                     raise CatalogError(f"{app['id']}: dépendance inconnue '{dep}'")
-        self.apps, self.categories = apps, cats
+        order = {c: i for i, c in enumerate(CATEGORIES)}
+        self.apps = apps
+        self.categories = dict(sorted(cats.items(), key=lambda kv: order.get(kv[0], 99)))
         self._check_cycles()
 
     def _check_cycles(self) -> None:
@@ -109,13 +117,18 @@ class Catalog:
     def dependents(self, app_id: str) -> list[str]:
         return [a["id"] for a in self.apps.values() if app_id in a.get("requires", [])]
 
-    def search(self, query: str = "", category: str | None = None) -> list[dict]:
-        q = query.strip().lower()
+    def search(self, query: str = "", category: str | None = None, featured: bool = False) -> list[dict]:
+        """Case- and accent-insensitive search on name, summary, id and category name."""
+        q = _fold(query.strip())
+        order = {c: i for i, c in enumerate(CATEGORIES)}
         out = []
         for app in self.apps.values():
             if category and app["category"] != category:
                 continue
-            if q and q not in f"{app['name']} {app['summary']} {app['id']}".lower():
+            if featured and not app.get("featured"):
+                continue
+            hay = _fold(f"{app['name']} {app['summary']} {app['id']} {self.categories.get(app['category'], '')}")
+            if q and not all(w in hay for w in q.split()):
                 continue
             out.append(app)
-        return sorted(out, key=lambda a: (a["category"], a["name"].lower()))
+        return sorted(out, key=lambda a: (order.get(a["category"], 99), a["name"].lower()))

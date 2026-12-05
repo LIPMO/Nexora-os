@@ -1,0 +1,203 @@
+{
+ "category": "communication",
+ "name": "Communication",
+ "apps": [
+  {
+   "id": "discord",
+   "name": "Discord",
+   "summary": "Discussion vocale et textuelle pour joueurs.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.discordapp.Discord"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://discord.com",
+   "size_mb": 571,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.discordapp.Discord",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "any"
+   },
+   "category": "communication",
+   "description": "Discussion vocale et textuelle pour joueurs.",
+   "featured": true
+  },
+  {
+   "id": "vesktop",
+   "name": "Vesktop",
+   "summary": "Client Discord alternatif, meilleur partage d'écran sous Linux.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "dev.vencord.Vesktop"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://vesktop.dev/",
+   "size_mb": 287,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "dev.vencord.Vesktop",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "any"
+   },
+   "category": "communication",
+   "description": "Client Discord alternatif, meilleur partage d'écran sous Linux."
+  },
+  {
+   "id": "teamspeak",
+   "name": "TeamSpeak",
+   "summary": "Communication vocale pour équipes de jeu.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.teamspeak.TeamSpeak"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://www.teamspeak.com",
+   "size_mb": 163,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.teamspeak.TeamSpeak",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "communication",
+   "description": "Communication vocale pour équipes de jeu."
+  },
+  {
+   "id": "mumble",
+   "name": "Mumble",
+   "summary": "Chat vocal libre à faible latence.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "info.mumble.Mumble"
+   },
+   "license": "BSD-3-Clause",
+   "homepage": "https://www.mumble.info",
+   "size_mb": 55,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "info.mumble.Mumble",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "communication",
+   "description": "Chat vocal libre à faible latence."
+  },
+  {
+   "id": "element",
+   "name": "Element",
+   "summary": "Messagerie Matrix chiffrée.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "im.riot.Riot"
+   },
+   "license": "AGPL-3.0-only OR GPL-3.0-only",
+   "homepage": "https://element.io/",
+   "size_mb": 562,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "im.riot.Riot",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "communication",
+   "description": "Messagerie Matrix chiffrée."
+  },
+  {
+   "id": "signal",
+   "name": "Signal Desktop",
+   "summary": "Messagerie chiffrée (téléphone requis pour l'associer).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.signal.Signal"
+   },
+   "license": "AGPL-3.0-only",
+   "homepage": "https://signal.org/",
+   "size_mb": 362,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.signal.Signal",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "communication",
+   "description": "Messagerie chiffrée (téléphone requis pour l'associer)."
+  },
+  {
+   "id": "telegram",
+   "name": "Telegram",
+   "summary": "Messagerie Telegram.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.telegram.desktop"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://desktop.telegram.org/",
+   "size_mb": 266,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.telegram.desktop",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "communication",
+   "description": "Messagerie Telegram."
+  }
+ ]
+}

@@ -1,0 +1,423 @@
+{
+ "category": "multimedia",
+ "name": "Multimédia",
+ "apps": [
+  {
+   "id": "spotify",
+   "name": "Spotify",
+   "summary": "Musique et podcasts en streaming (compte Spotify).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.spotify.Client"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://www.spotify.com",
+   "size_mb": 167,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.spotify.Client",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Musique et podcasts en streaming (compte Spotify).",
+   "featured": true
+  },
+  {
+   "id": "plex-htpc",
+   "name": "Plex HTPC",
+   "summary": "Plex pensé pour la TV et la télécommande ou la manette.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "tv.plex.PlexHTPC"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://plex.tv",
+   "size_mb": 350,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "tv.plex.PlexHTPC",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Plex pensé pour la TV et la télécommande ou la manette."
+  },
+  {
+   "id": "plex",
+   "name": "Plex",
+   "summary": "Application Plex pour vos médias et la TV en direct.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "tv.plex.PlexDesktop"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://plex.tv",
+   "size_mb": 357,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "tv.plex.PlexDesktop",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Application Plex pour vos médias et la TV en direct."
+  },
+  {
+   "id": "stremio",
+   "name": "Stremio",
+   "summary": "Centre multimédia pour films et séries (extensions officielles).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.stremio.Stremio"
+   },
+   "license": "GPL-3.0-only",
+   "homepage": "https://github.com/Stremio/stremio-linux-shell",
+   "size_mb": 128,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.stremio.Stremio",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Centre multimédia pour films et séries (extensions officielles)."
+  },
+  {
+   "id": "freetube",
+   "name": "FreeTube",
+   "summary": "Client YouTube respectueux de la vie privée, sans publicité.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.freetubeapp.FreeTube"
+   },
+   "license": "AGPL-3.0+",
+   "homepage": "https://freetubeapp.io/",
+   "size_mb": 299,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.freetubeapp.FreeTube",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Client YouTube respectueux de la vie privée, sans publicité."
+  },
+  {
+   "id": "mpv",
+   "name": "mpv",
+   "summary": "Lecteur vidéo léger et performant.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "mpv"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/mpv",
+   "size_mb": 3,
+   "launch": {
+    "type": "command",
+    "command": [
+     "mpv"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Lecteur vidéo léger et performant."
+  },
+  {
+   "id": "celluloid",
+   "name": "Celluloid",
+   "summary": "Interface simple pour le lecteur mpv.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.github.celluloid_player.Celluloid"
+   },
+   "license": "GPL-3.0+",
+   "homepage": "https://celluloid-player.github.io",
+   "size_mb": 143,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.github.celluloid_player.Celluloid",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Interface simple pour le lecteur mpv."
+  },
+  {
+   "id": "clapper",
+   "name": "Clapper",
+   "summary": "Lecteur vidéo moderne et épuré.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.github.rafostar.Clapper"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://rafostar.github.io/clapper",
+   "size_mb": 58,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.github.rafostar.Clapper",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Lecteur vidéo moderne et épuré."
+  },
+  {
+   "id": "audacious",
+   "name": "Audacious",
+   "summary": "Lecteur audio léger, playlists et égaliseur.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "audacious"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/audacious",
+   "size_mb": 1,
+   "launch": {
+    "type": "command",
+    "command": [
+     "audacious"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Lecteur audio léger, playlists et égaliseur."
+  },
+  {
+   "id": "amberol",
+   "name": "Amberol",
+   "summary": "Lecteur de musique minimaliste.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.bassi.Amberol"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://gitlab.gnome.org/World/amberol",
+   "size_mb": 11,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.bassi.Amberol",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Lecteur de musique minimaliste."
+  },
+  {
+   "id": "tauon",
+   "name": "Tauon",
+   "summary": "Lecteur de musique pour grandes bibliothèques.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.github.taiko2k.tauonmb"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://tauonmusicbox.rocks/",
+   "size_mb": 476,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.github.taiko2k.tauonmb",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Lecteur de musique pour grandes bibliothèques."
+  },
+  {
+   "id": "handbrake",
+   "name": "HandBrake",
+   "summary": "Convertisseur vidéo.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "fr.handbrake.ghb"
+   },
+   "license": "GPL-2.0-only",
+   "homepage": "https://handbrake.fr/",
+   "size_mb": 120,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "fr.handbrake.ghb",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Convertisseur vidéo."
+  },
+  {
+   "id": "freac",
+   "name": "fre:ac",
+   "summary": "Convertisseur audio et extracteur de CD.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.freac.freac"
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://www.freac.org",
+   "size_mb": 26,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.freac.freac",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Convertisseur audio et extracteur de CD."
+  },
+  {
+   "id": "parabolic",
+   "name": "Parabolic",
+   "summary": "Téléchargeur de vidéos (sites compatibles yt-dlp). Respectez les droits d'auteur.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.nickvision.tubeconverter"
+   },
+   "license": "MIT",
+   "homepage": "https://nickvision.org/parabolic.html",
+   "size_mb": 769,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.nickvision.tubeconverter",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Téléchargeur de vidéos (sites compatibles yt-dlp). Respectez les droits d'auteur."
+  },
+  {
+   "id": "easyeffects",
+   "name": "Easy Effects",
+   "summary": "Effets audio PipeWire : égaliseur, réduction de bruit du micro.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.github.wwmm.easyeffects"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://github.com/wwmm/easyeffects",
+   "size_mb": 77,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.github.wwmm.easyeffects",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "multimedia",
+   "description": "Effets audio PipeWire : égaliseur, réduction de bruit du micro."
+  }
+ ]
+}

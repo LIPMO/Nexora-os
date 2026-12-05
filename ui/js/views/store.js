@@ -2,13 +2,14 @@ import { api, fmtDate, trackJob } from "../api.js";
 import { icon } from "../icons.js";
 import { btn, closeModal, confirmDialog, errorToast, h, keyboard, openModal, progressBlock, tag, toast } from "../ui.js";
 
-const CAT_ICONS = { gaming: "games", emulators: "pad", network: "wifi", administration: "server", utilities: "tools", system: "cpu", personalization: "palette" };
-const TABS = ["all", "gaming", "emulators", "network", "administration", "utilities", "system", "personalization", "installed", "updates", "history"];
+const CAT_ICONS = { gaming: "games", games: "star", emulators: "pad", multimedia: "play", creation: "palette", communication: "users",
+  internet: "link", network: "wifi", administration: "server", utilities: "tools", system: "cpu", personalization: "palette" };
 
 export default async function store({ app, params }) {
-  let tab = params.tab || "all", query = "";
-  const data = await api.get("/api/store/catalog");
-  const names = { all: "Tout", installed: "Installées", updates: "Mises à jour", history: "Historique", ...data.categories };
+  let tab = params.tab || "featured", query = "";
+  const data = await api.get("/api/store/catalog?featured=true");
+  const TABS = ["featured", "all", ...Object.keys(data.categories), "installed", "updates", "history"];
+  const names = { featured: "À la une", all: `Tout (${data.total})`, installed: "Installées", updates: "Mises à jour", history: "Historique", ...data.categories };
   const tabsEl = h("div", { class: "tabs" });
   const body = h("div", {});
 
@@ -25,6 +26,7 @@ export default async function store({ app, params }) {
       h("div", {}, h("div", { class: "title" }, a.name), h("div", { class: "sub" }, a.summary))),
     h("div", { class: "foot" },
       a.job ? tag(`${a.job.progress} %`, "info") : a.installed ? tag("Installée", "ok") : tag(a.source.type === "flatpak" ? "Flathub" : "Debian", ""),
+      a.verified ? tag("✓ Éditeur vérifié", "info") : null,
       a.compat && a.compat.notes ? tag("Note de compatibilité", "warn") : null));
 
   async function render() {
@@ -44,9 +46,18 @@ export default async function store({ app, params }) {
         body.append(updates.length ? h("div", { class: "list" }, ...updates.map(u => h("div", { class: "row-item", focus: true, onclick: () => detail(app, u.id, render) },
           h("div", { class: "grow" }, h("div", { class: "t" }, u.name), h("div", { class: "s" }, u.version ? `Nouvelle version : ${u.version}` : "Mise à jour disponible")), tag("Mettre à jour", "info"))))
           : h("p", { class: "muted" }, "Toutes vos applications sont à jour."));
+      } else if (tab === "featured" && !query) {
+        const r = await api.get("/api/store/catalog?featured=true");
+        body.append(
+          h("p", { class: "muted" }, `${data.total} applications vérifiées (dépôts Debian signés et Flathub). Sélection pour jouer, regarder et discuter :`),
+          h("div", { class: "grid c3" }, ...r.apps.map(appCard)),
+          h("h2", {}, "Catégories"),
+          h("div", { class: "grid c4" }, ...Object.entries(data.categories).map(([id, name]) => h("div", { class: "card", focus: true, onclick: () => { tab = id; render(); } },
+            h("div", { class: "head" }, h("div", { class: "cico", html: icon(CAT_ICONS[id] || "store") }),
+              h("div", {}, h("div", { class: "title" }, name), h("div", { class: "sub" }, `${data.counts[id] || 0} applications`)))))));
       } else {
         const q = new URLSearchParams({ q: query });
-        if (!["all", "installed"].includes(tab)) q.set("category", tab);
+        if (!["all", "installed", "featured"].includes(tab)) q.set("category", tab);
         if (tab === "installed") q.set("installed_only", "true");
         const r = await api.get(`/api/store/catalog?${q}`);
         body.append(r.apps.length ? h("div", { class: "grid c3" }, ...r.apps.map(appCard)) : h("p", { class: "muted" }, "Aucune application."));
@@ -57,7 +68,7 @@ export default async function store({ app, params }) {
   async function search() {
     const q = await keyboard("Rechercher une application", { value: query });
     if (q === null) return;
-    query = q.trim(); tab = "all"; render();
+    query = q.trim(); tab = query ? "all" : "featured"; render();
   }
 
   const el = h("div", { class: "scroll" }, h("div", { class: "crumb" }, "NEXORA Store"), h("h1", {}, "Store"), tabsEl, body);
@@ -96,6 +107,7 @@ async function detail(app, id, onChange) {
     h("div", { class: "crumb" }, a.category),
     h("h2", {}, a.name),
     h("div", { class: "tabs" }, tag(a.source.type === "flatpak" ? "Flathub (signé)" : a.source.type === "apt" ? "Debian (signé)" : "Dépôt", "info"),
+      a.verified ? tag("✓ Éditeur vérifié par Flathub", "ok") : null,
       a.installed ? tag(`Installée${a.version ? " · " + a.version : ""}`, "ok") : null, tag(a.license || "", ""), a.size_mb ? tag(`~${a.size_mb} Mo`, "") : null),
     h("p", {}, a.description),
     h("dl", { class: "kv" },

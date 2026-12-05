@@ -1,0 +1,233 @@
+{
+ "category": "creation",
+ "name": "Création",
+ "apps": [
+  {
+   "id": "obs-studio",
+   "name": "OBS Studio",
+   "summary": "Enregistrement et diffusion en direct (Twitch, YouTube).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.obsproject.Studio"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://obsproject.com",
+   "size_mb": 566,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.obsproject.Studio",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Encodage logiciel x264 sur GT 710 : 720p conseillé."
+   },
+   "category": "creation",
+   "description": "Enregistrement et diffusion en direct (Twitch, YouTube).",
+   "featured": true
+  },
+  {
+   "id": "kdenlive",
+   "name": "Kdenlive",
+   "summary": "Montage vidéo.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.kde.kdenlive"
+   },
+   "license": "GPL-3.0-only",
+   "homepage": "https://kdenlive.org/?mtm_campaign=appstream_data&mtm_kwd=homepage",
+   "size_mb": 253,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.kde.kdenlive",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3"
+   },
+   "category": "creation",
+   "description": "Montage vidéo."
+  },
+  {
+   "id": "shotcut",
+   "name": "Shotcut",
+   "summary": "Montage vidéo simple et multiplateforme.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.shotcut.Shotcut"
+   },
+   "license": "GPL-3.0-only",
+   "homepage": "https://www.shotcut.org/",
+   "size_mb": 228,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.shotcut.Shotcut",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3"
+   },
+   "category": "creation",
+   "description": "Montage vidéo simple et multiplateforme."
+  },
+  {
+   "id": "audacity",
+   "name": "Audacity",
+   "summary": "Enregistrement et édition audio.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.audacityteam.Audacity"
+   },
+   "license": "GPL-3.0-only",
+   "homepage": "https://www.audacityteam.org/",
+   "size_mb": 58,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.audacityteam.Audacity",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "creation",
+   "description": "Enregistrement et édition audio."
+  },
+  {
+   "id": "gimp",
+   "name": "GNU Image Manipulation Program",
+   "summary": "Retouche d'images.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.gimp.GIMP"
+   },
+   "license": "GPL-3.0+ AND LGPL-3.0+",
+   "homepage": "https://www.gimp.org/",
+   "size_mb": 256,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.gimp.GIMP",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "creation",
+   "description": "Retouche d'images."
+  },
+  {
+   "id": "krita",
+   "name": "Krita",
+   "summary": "Dessin et peinture numérique.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.kde.krita"
+   },
+   "license": "GPL-3.0-only",
+   "homepage": "https://www.krita.org/",
+   "size_mb": 613,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.kde.krita",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3"
+   },
+   "category": "creation",
+   "description": "Dessin et peinture numérique."
+  },
+  {
+   "id": "inkscape",
+   "name": "Inkscape",
+   "summary": "Dessin vectoriel.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.inkscape.Inkscape"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://inkscape.org",
+   "size_mb": 295,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.inkscape.Inkscape",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "creation",
+   "description": "Dessin vectoriel."
+  },
+  {
+   "id": "blender",
+   "name": "Blender",
+   "summary": "Création 3D, animation et rendu.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.blender.Blender"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://www.blender.org",
+   "size_mb": 1133,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.blender.Blender",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 8,
+    "gpu": "opengl3",
+    "notes": "Blender 4 demande OpenGL 4.3 : fonctionnement limité sur GT 710."
+   },
+   "category": "creation",
+   "description": "Création 3D, animation et rendu."
+  }
+ ]
+}

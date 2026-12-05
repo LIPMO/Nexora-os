@@ -56,7 +56,8 @@
    },
    "category": "utilities",
    "description": "Centre multimédia à la manette (films, musique, photos).",
-   "requires": []
+   "requires": [],
+   "featured": true
   },
   {
    "id": "firefox",
@@ -126,6 +127,359 @@
    "category": "utilities",
    "description": "Diagnostic Vulkan du pilote graphique.",
    "requires": []
+  },
+  {
+   "id": "libreoffice",
+   "name": "LibreOffice",
+   "summary": "Suite bureautique : textes, tableurs, présentations.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.libreoffice.LibreOffice"
+   },
+   "license": "MPL-2.0",
+   "homepage": "http://www.libreoffice.org/discover/libreoffice/",
+   "size_mb": 767,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.libreoffice.LibreOffice",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Suite bureautique : textes, tableurs, présentations."
+  },
+  {
+   "id": "calculator",
+   "name": "Calculator",
+   "summary": "Calculatrice.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.gnome.Calculator"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://apps.gnome.org/Calculator",
+   "size_mb": 5,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.gnome.Calculator",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Calculatrice."
+  },
+  {
+   "id": "keepassxc",
+   "name": "KeePassXC",
+   "summary": "Gestionnaire de mots de passe local et chiffré.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.keepassxc.KeePassXC"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://keepassxc.org",
+   "size_mb": 48,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.keepassxc.KeePassXC",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Gestionnaire de mots de passe local et chiffré."
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian",
+   "summary": "Prise de notes en Markdown.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "md.obsidian.Obsidian"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://obsidian.md/",
+   "size_mb": 643,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "md.obsidian.Obsidian",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Prise de notes en Markdown."
+  },
+  {
+   "id": "loupe",
+   "name": "Image Viewer",
+   "summary": "Visionneuse d'images.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.gnome.Loupe"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://apps.gnome.org/Loupe/",
+   "size_mb": 13,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.gnome.Loupe",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Visionneuse d'images."
+  },
+  {
+   "id": "papers",
+   "name": "Document Viewer",
+   "summary": "Lecteur de documents PDF.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.gnome.Papers"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://apps.gnome.org/Papers",
+   "size_mb": 33,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.gnome.Papers",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Lecteur de documents PDF."
+  },
+  {
+   "id": "okular",
+   "name": "Okular",
+   "summary": "Lecteur de documents (PDF, EPUB, BD).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.kde.okular"
+   },
+   "license": "GPL-2.0+ and GFDL-1.3",
+   "homepage": "https://okular.kde.org/",
+   "size_mb": 93,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.kde.okular",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Lecteur de documents (PDF, EPUB, BD)."
+  },
+  {
+   "id": "decoder",
+   "name": "Decoder",
+   "summary": "Scanner et générateur de QR codes.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.belmoussaoui.Decoder"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://apps.gnome.org/Decoder/",
+   "size_mb": 8,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.belmoussaoui.Decoder",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Scanner et générateur de QR codes."
+  },
+  {
+   "id": "weather",
+   "name": "Weather",
+   "summary": "Météo.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.gnome.Weather"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://apps.gnome.org/Weather/",
+   "size_mb": 5,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.gnome.Weather",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Météo."
+  },
+  {
+   "id": "pcmanfm",
+   "name": "PCManFM",
+   "summary": "Gestionnaire de fichiers léger.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "pcmanfm"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/pcmanfm",
+   "size_mb": 1,
+   "launch": {
+    "type": "command",
+    "command": [
+     "pcmanfm"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Gestionnaire de fichiers léger."
+  },
+  {
+   "id": "galculator",
+   "name": "Galculator",
+   "summary": "Calculatrice scientifique légère.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "galculator"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/galculator",
+   "size_mb": 1,
+   "launch": {
+    "type": "command",
+    "command": [
+     "galculator"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "utilities",
+   "description": "Calculatrice scientifique légère."
+  },
+  {
+   "id": "cli-tools",
+   "name": "Outils en ligne de commande",
+   "summary": "Outils en ligne de commande pour SSH : ncdu, tmux, git, rsync, 7-Zip, mc, ranger.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "ncdu",
+     "tmux",
+     "git",
+     "rsync",
+     "p7zip-full",
+     "mc",
+     "ranger"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/ncdu",
+   "size_mb": 52,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Utilisables depuis le terminal SSH."
+   },
+   "category": "utilities",
+   "description": "Outils en ligne de commande pour SSH : ncdu, tmux, git, rsync, 7-Zip, mc, ranger."
+  },
+  {
+   "id": "media-cli",
+   "name": "ffmpeg et yt-dlp",
+   "summary": "ffmpeg et yt-dlp en ligne de commande. Respectez les droits d'auteur.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "ffmpeg",
+     "yt-dlp"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/ffmpeg",
+   "size_mb": 13,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any",
+    "notes": "Utilisables depuis le terminal SSH."
+   },
+   "category": "utilities",
+   "description": "ffmpeg et yt-dlp en ligne de commande. Respectez les droits d'auteur."
   }
  ]
 }

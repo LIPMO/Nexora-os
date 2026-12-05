@@ -15,7 +15,7 @@ from ..context import Context
 from ..network import nm
 from ..store import operations as store_ops
 from ..store.catalog import Catalog
-from ..system import disks, installer, persistence, remote, services
+from ..system import bluetooth, disks, installer, persistence, remote, services
 from ..update import manager as update
 
 Progress = Callable[[int, str], None]
@@ -147,6 +147,34 @@ def _dns(ctx, p, progress):
         raise ActionError("liste DNS invalide")
     nm.set_dns(ctx, _str(p, "uuid", max_len=36), [str(s) for s in servers])
     return {"ok": True}
+
+
+# --- bluetooth ---------------------------------------------------------------------
+@action("bluetooth.status")
+def _bt_status(ctx, p, progress):
+    return bluetooth.status(ctx)
+
+
+@action("bluetooth.power")
+def _bt_power(ctx, p, progress):
+    return bluetooth.set_power(ctx, _bool(p, "enabled"))
+
+
+@action("bluetooth.scan")
+def _bt_scan(ctx, p, progress):
+    seconds = p.get("seconds", 12)
+    if not isinstance(seconds, int) or isinstance(seconds, bool):
+        raise ActionError("durée invalide")
+    return bluetooth.scan(ctx, seconds)
+
+
+@action("bluetooth.device")
+def _bt_device(ctx, p, progress):
+    ops = {"pair": bluetooth.pair, "connect": bluetooth.connect, "disconnect": bluetooth.disconnect, "remove": bluetooth.remove}
+    op = _str(p, "op", max_len=16)
+    if op not in ops:
+        raise ActionError("opération Bluetooth inconnue")
+    return ops[op](ctx, _str(p, "mac", max_len=17))
 
 
 # --- system ------------------------------------------------------------------------

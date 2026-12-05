@@ -30,7 +30,8 @@
    },
    "category": "emulators",
    "description": "Interface d'émulation libretro (incluse dans NEXORA).",
-   "requires": []
+   "requires": [],
+   "featured": true
   },
   {
    "id": "core-nestopia",
@@ -382,6 +383,777 @@
    "category": "emulators",
    "description": "Émulateur Atari 2600.",
    "requires": []
+  },
+  {
+   "id": "retrodeck",
+   "name": "RetroDECK",
+   "summary": "Station rétro tout-en-un (EmulationStation + émulateurs) ; vous fournissez jeux et BIOS.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.retrodeck.retrodeck"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://retrodeck.net",
+   "size_mb": 6255,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.retrodeck.retrodeck",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Volumineux. Les systèmes 3D récents sont limités sur GT 710."
+   },
+   "category": "emulators",
+   "description": "Station rétro tout-en-un (EmulationStation + émulateurs) ; vous fournissez jeux et BIOS.",
+   "featured": true
+  },
+  {
+   "id": "ppsspp",
+   "name": "PPSSPP",
+   "summary": "Émulateur PSP rapide, très bon à la manette.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.ppsspp.PPSSPP"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://www.ppsspp.org/",
+   "size_mb": 76,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.ppsspp.PPSSPP",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl3",
+    "notes": "La plupart des jeux PSP tournent sur GT 710 en résolution x1–x2."
+   },
+   "category": "emulators",
+   "description": "Émulateur PSP rapide, très bon à la manette.",
+   "featured": true
+  },
+  {
+   "id": "duckstation",
+   "name": "DuckStation",
+   "summary": "Émulateur PlayStation 1 précis et rapide (BIOS PS1 requis).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.duckstation.DuckStation"
+   },
+   "license": "CC-BY-NC-ND-4.0",
+   "homepage": "https://www.duckstation.org/",
+   "size_mb": 219,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.duckstation.DuckStation",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl3"
+   },
+   "category": "emulators",
+   "description": "Émulateur PlayStation 1 précis et rapide (BIOS PS1 requis).",
+   "featured": true
+  },
+  {
+   "id": "pcsx2",
+   "name": "PCSX2",
+   "summary": "Émulateur PlayStation 2 (BIOS PS2 requis).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.pcsx2.PCSX2"
+   },
+   "license": "GPL-3.0+",
+   "homepage": "https://pcsx2.net/",
+   "size_mb": 116,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.pcsx2.PCSX2",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 8,
+    "gpu": "vulkan",
+    "notes": "Exigeant : peu de jeux PS2 jouables sur GT 710."
+   },
+   "category": "emulators",
+   "description": "Émulateur PlayStation 2 (BIOS PS2 requis)."
+  },
+  {
+   "id": "rpcs3",
+   "name": "RPCS3",
+   "summary": "Émulateur PlayStation 3 (firmware PS3 requis).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.rpcs3.RPCS3"
+   },
+   "license": "GPL-2.0-only",
+   "homepage": "https://rpcs3.net",
+   "size_mb": 144,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.rpcs3.RPCS3",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 8,
+    "gpu": "vulkan",
+    "notes": "Incompatible avec la configuration cible (GT 710) : réservé à un PC puissant."
+   },
+   "category": "emulators",
+   "description": "Émulateur PlayStation 3 (firmware PS3 requis)."
+  },
+  {
+   "id": "cemu",
+   "name": "Cemu",
+   "summary": "Émulateur Wii U.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "info.cemu.Cemu"
+   },
+   "license": "MPL-2.0",
+   "homepage": "https://cemu.info",
+   "size_mb": 58,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "info.cemu.Cemu",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 8,
+    "gpu": "vulkan",
+    "notes": "Hors de portée d'une GT 710."
+   },
+   "category": "emulators",
+   "description": "Émulateur Wii U."
+  },
+  {
+   "id": "xemu",
+   "name": "xemu",
+   "summary": "Émulateur Xbox d'origine (fichiers BIOS requis).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "app.xemu.xemu"
+   },
+   "license": "GPL-2.0-only",
+   "homepage": "https://xemu.app",
+   "size_mb": 33,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "app.xemu.xemu",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Lent sur GT 710."
+   },
+   "category": "emulators",
+   "description": "Émulateur Xbox d'origine (fichiers BIOS requis)."
+  },
+  {
+   "id": "flycast",
+   "name": "Flycast",
+   "summary": "Émulateur Dreamcast, Naomi et Atomiswave.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.flycast.Flycast"
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://github.com/flyinghead/flycast#readme",
+   "size_mb": 33,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.flycast.Flycast",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Bon résultat en résolution native."
+   },
+   "category": "emulators",
+   "description": "Émulateur Dreamcast, Naomi et Atomiswave."
+  },
+  {
+   "id": "mgba",
+   "name": "mGBA",
+   "summary": "Émulateur Game Boy Advance précis et léger.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.mgba.mGBA"
+   },
+   "license": "MPL-2.0",
+   "homepage": "https://mgba.io",
+   "size_mb": 10,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.mgba.mGBA",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur Game Boy Advance précis et léger."
+  },
+  {
+   "id": "melonds",
+   "name": "melonDS",
+   "summary": "Émulateur Nintendo DS (BIOS et firmware DS recommandés).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.kuribo64.melonDS"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://melonds.kuribo64.net/",
+   "size_mb": 7,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.kuribo64.melonDS",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl3"
+   },
+   "category": "emulators",
+   "description": "Émulateur Nintendo DS (BIOS et firmware DS recommandés)."
+  },
+  {
+   "id": "azahar",
+   "name": "Azahar",
+   "summary": "Émulateur Nintendo 3DS, successeur de Citra.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.azahar_emu.Azahar"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://azahar-emu.org/",
+   "size_mb": 59,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.azahar_emu.Azahar",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Jeux 3D lents sur GT 710."
+   },
+   "category": "emulators",
+   "description": "Émulateur Nintendo 3DS, successeur de Citra."
+  },
+  {
+   "id": "snes9x",
+   "name": "Snes9x",
+   "summary": "Émulateur Super Nintendo historique.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.snes9x.Snes9x"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://www.snes9x.com",
+   "size_mb": 23,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.snes9x.Snes9x",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur Super Nintendo historique."
+  },
+  {
+   "id": "parallel-launcher",
+   "name": "Parallel Launcher",
+   "summary": "Lanceur Nintendo 64 simple basé sur ParallelN64.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "ca.parallel_launcher.ParallelLauncher"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://parallel-launcher.ca",
+   "size_mb": 550,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "ca.parallel_launcher.ParallelLauncher",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "opengl3"
+   },
+   "category": "emulators",
+   "description": "Lanceur Nintendo 64 simple basé sur ParallelN64."
+  },
+  {
+   "id": "fs-uae",
+   "name": "FS-UAE",
+   "summary": "Émulateur Amiga (Kickstart requis).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.fsuae.FS-UAE"
+   },
+   "license": "GPL-2.0+",
+   "homepage": "https://fs-uae.net/",
+   "size_mb": 67,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.fsuae.FS-UAE",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur Amiga (Kickstart requis)."
+  },
+  {
+   "id": "mame",
+   "name": "MAME",
+   "summary": "Émulateur d'arcade de référence (vos propres ROM).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.mamedev.MAME"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://www.mamedev.org",
+   "size_mb": 591,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.mamedev.MAME",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur d'arcade de référence (vos propres ROM)."
+  },
+  {
+   "id": "dosbox-x",
+   "name": "DOSBox-X",
+   "summary": "Émulateur DOS et Windows 9x complet.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.dosbox_x.DOSBox-X"
+   },
+   "license": "GPL-2.0",
+   "homepage": "https://dosbox-x.com",
+   "size_mb": 49,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.dosbox_x.DOSBox-X",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur DOS et Windows 9x complet."
+  },
+  {
+   "id": "dosbox-staging",
+   "name": "DOSBox Staging",
+   "summary": "DOSBox moderne : meilleur son, filtres et réglages.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.github.dosbox-staging"
+   },
+   "license": "GPL-2.0-or-later",
+   "homepage": "https://www.dosbox-staging.org/",
+   "size_mb": 179,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.github.dosbox-staging",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "DOSBox moderne : meilleur son, filtres et réglages."
+  },
+  {
+   "id": "ares",
+   "name": "ares",
+   "summary": "Émulateur multi-systèmes axé sur la précision.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "dev.ares.ares"
+   },
+   "license": "ISC",
+   "homepage": "https://ares-emu.net",
+   "size_mb": 100,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "dev.ares.ares",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3"
+   },
+   "category": "emulators",
+   "description": "Émulateur multi-systèmes axé sur la précision."
+  },
+  {
+   "id": "easyrpg",
+   "name": "EasyRPG Player",
+   "summary": "Lecteur de jeux RPG Maker 2000/2003.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.easyrpg.player"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://easyrpg.org",
+   "size_mb": 10,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.easyrpg.player",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Lecteur de jeux RPG Maker 2000/2003."
+  },
+  {
+   "id": "mednaffe",
+   "name": "Mednaffe",
+   "summary": "Interface graphique pour Mednafen.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "mednaffe"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/mednaffe",
+   "size_mb": 2,
+   "launch": {
+    "type": "command",
+    "command": [
+     "mednaffe"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Interface graphique pour Mednafen."
+  },
+  {
+   "id": "fceux",
+   "name": "FCEUX",
+   "summary": "Émulateur NES avec outils de débogage.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "fceux"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/fceux",
+   "size_mb": 4,
+   "launch": {
+    "type": "command",
+    "command": [
+     "fceux"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur NES avec outils de débogage."
+  },
+  {
+   "id": "mgba-qt",
+   "name": "mGBA (Debian)",
+   "summary": "mGBA, version Debian.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "mgba-qt"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/mgba-qt",
+   "size_mb": 4,
+   "launch": {
+    "type": "command",
+    "command": [
+     "mgba-qt"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "mGBA, version Debian."
+  },
+  {
+   "id": "nestopia",
+   "name": "Nestopia",
+   "summary": "Émulateur NES précis, version autonome.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "nestopia"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/nestopia",
+   "size_mb": 3,
+   "launch": {
+    "type": "command",
+    "command": [
+     "nestopia"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur NES précis, version autonome."
+  },
+  {
+   "id": "hatari",
+   "name": "Hatari",
+   "summary": "Émulateur Atari ST/STE/TT/Falcon.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "hatari"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/hatari",
+   "size_mb": 17,
+   "launch": {
+    "type": "command",
+    "command": [
+     "hatari"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur Atari ST/STE/TT/Falcon."
+  },
+  {
+   "id": "openmsx",
+   "name": "openMSX",
+   "summary": "Émulateur MSX (ROM système C-BIOS libres incluses).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "openmsx"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/openmsx",
+   "size_mb": 10,
+   "launch": {
+    "type": "command",
+    "command": [
+     "openmsx"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur MSX (ROM système C-BIOS libres incluses)."
+  },
+  {
+   "id": "atari800",
+   "name": "Atari800",
+   "summary": "Émulateur Atari 8 bits (400/800/XL/XE/5200).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "atari800"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/atari800",
+   "size_mb": 1,
+   "launch": {
+    "type": "command",
+    "command": [
+     "atari800"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur Atari 8 bits (400/800/XL/XE/5200)."
+  },
+  {
+   "id": "fuse",
+   "name": "Fuse",
+   "summary": "Émulateur ZX Spectrum.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "fuse-emulator-gtk"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/fuse-emulator-gtk",
+   "size_mb": 1,
+   "launch": {
+    "type": "command",
+    "command": [
+     "fuse-gtk"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Émulateur ZX Spectrum."
+  },
+  {
+   "id": "core-bsnes-perf",
+   "name": "Cœur bsnes (performance)",
+   "summary": "Cœur libretro Super Nintendo, profil performance (PC modestes).",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "libretro-bsnes-mercury-performance"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/libretro-bsnes-mercury-performance",
+   "size_mb": 1,
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "emulators",
+   "description": "Cœur libretro Super Nintendo, profil performance (PC modestes)."
   }
  ]
 }

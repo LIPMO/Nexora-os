@@ -30,7 +30,8 @@
    "description": "Boutique et client de jeux Valve, mode Big Picture à la manette.",
    "requires": [
     "flathub"
-   ]
+   ],
+   "featured": true
   },
   {
    "id": "steamlink",
@@ -86,7 +87,8 @@
    "description": "Client de streaming de jeux pour hôtes Sunshine / NVIDIA GameStream.",
    "requires": [
     "flathub"
-   ]
+   ],
+   "featured": true
   },
   {
    "id": "lutris",
@@ -157,6 +159,346 @@
    "category": "gaming",
    "description": "Affichage des FPS, températures et charge en jeu.",
    "requires": []
+  },
+  {
+   "id": "heroic",
+   "name": "Heroic",
+   "summary": "Lanceur pour Epic Games, GOG et Amazon Prime Gaming.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.heroicgameslauncher.hgl"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://heroicgameslauncher.com",
+   "size_mb": 593,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.heroicgameslauncher.hgl",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Les jeux récents dépassent une GT 710 : privilégiez les jeux anciens ou le cloud."
+   },
+   "category": "gaming",
+   "description": "Lanceur pour Epic Games, GOG et Amazon Prime Gaming.",
+   "featured": true
+  },
+  {
+   "id": "bottles",
+   "name": "Bottles",
+   "summary": "Exécutez des jeux et logiciels Windows grâce à Wine, dans des environnements isolés.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.usebottles.bottles"
+   },
+   "license": "GPL-3.0-only",
+   "homepage": "https://usebottles.com",
+   "size_mb": 512,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.usebottles.bottles",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Compatibilité variable selon le jeu."
+   },
+   "category": "gaming",
+   "description": "Exécutez des jeux et logiciels Windows grâce à Wine, dans des environnements isolés."
+  },
+  {
+   "id": "prismlauncher",
+   "name": "Prism Launcher",
+   "summary": "Lanceur Minecraft : instances multiples, mods, packs (compte Minecraft requis).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "org.prismlauncher.PrismLauncher"
+   },
+   "license": "GPL-3.0-only",
+   "homepage": "https://prismlauncher.org/",
+   "size_mb": 84,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "org.prismlauncher.PrismLauncher",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 4,
+    "gpu": "opengl3",
+    "notes": "Minecraft Java tourne correctement sur GT 710 avec des réglages bas."
+   },
+   "category": "gaming",
+   "description": "Lanceur Minecraft : instances multiples, mods, packs (compte Minecraft requis).",
+   "featured": true
+  },
+  {
+   "id": "itch",
+   "name": "itch",
+   "summary": "Client itch.io : des milliers de jeux indépendants, beaucoup gratuits.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.itch.itch"
+   },
+   "license": "MIT",
+   "homepage": "https://itch.io/",
+   "size_mb": 711,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.itch.itch",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "gaming",
+   "description": "Client itch.io : des milliers de jeux indépendants, beaucoup gratuits."
+  },
+  {
+   "id": "minigalaxy",
+   "name": "Minigalaxy",
+   "summary": "Client GOG simple pour télécharger vos jeux sans DRM.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.github.sharkwouter.Minigalaxy"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://github.com/sharkwouter/minigalaxy",
+   "size_mb": 608,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.github.sharkwouter.Minigalaxy",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "gaming",
+   "description": "Client GOG simple pour télécharger vos jeux sans DRM."
+  },
+  {
+   "id": "protonup-qt",
+   "name": "ProtonUp-Qt",
+   "summary": "Installe et met à jour Proton-GE et Wine-GE pour Steam, Heroic et Lutris.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "net.davidotek.pupgui2"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://davidotek.github.io/protonup-qt",
+   "size_mb": 294,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "net.davidotek.pupgui2",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "gaming",
+   "description": "Installe et met à jour Proton-GE et Wine-GE pour Steam, Heroic et Lutris."
+  },
+  {
+   "id": "protontricks",
+   "name": "Protontricks",
+   "summary": "Ajoute des composants Windows (winetricks) aux jeux Steam Proton.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.github.Matoking.protontricks"
+   },
+   "license": "GPL-3.0",
+   "homepage": "https://github.com/Matoking/protontricks",
+   "size_mb": 36,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.github.Matoking.protontricks",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "gaming",
+   "description": "Ajoute des composants Windows (winetricks) aux jeux Steam Proton."
+  },
+  {
+   "id": "ludusavi",
+   "name": "Ludusavi",
+   "summary": "Sauvegarde les sauvegardes de vos jeux PC (Steam, Heroic, Lutris…).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.github.mtkennerly.ludusavi"
+   },
+   "license": "MIT",
+   "homepage": "https://github.com/mtkennerly/ludusavi/",
+   "size_mb": 116,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.github.mtkennerly.ludusavi",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "gaming",
+   "description": "Sauvegarde les sauvegardes de vos jeux PC (Steam, Heroic, Lutris…)."
+  },
+  {
+   "id": "parsec",
+   "name": "Parsec",
+   "summary": "Jeu à distance à faible latence depuis un autre PC (compte Parsec requis).",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.parsecgaming.parsec"
+   },
+   "license": "Propriétaire (gratuit)",
+   "homepage": "https://parsec.app",
+   "size_mb": 4,
+   "verified": false,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.parsecgaming.parsec",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any",
+    "notes": "Ethernet recommandé."
+   },
+   "category": "gaming",
+   "description": "Jeu à distance à faible latence depuis un autre PC (compte Parsec requis)."
+  },
+  {
+   "id": "antimicrox",
+   "name": "AntiMicroX",
+   "summary": "Associe les boutons de la manette au clavier et à la souris.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "io.github.antimicrox.antimicrox"
+   },
+   "license": "GPL-3.0-or-later",
+   "homepage": "https://github.com/AntiMicroX/antimicrox/",
+   "size_mb": 10,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "io.github.antimicrox.antimicrox",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "gaming",
+   "description": "Associe les boutons de la manette au clavier et à la souris."
+  },
+  {
+   "id": "chatterino",
+   "name": "Chatterino",
+   "summary": "Client de chat Twitch léger.",
+   "source": {
+    "type": "flatpak",
+    "remote": "flathub",
+    "ref": "com.chatterino.chatterino"
+   },
+   "license": "MIT",
+   "homepage": "https://chatterino.com/",
+   "size_mb": 19,
+   "verified": true,
+   "launch": {
+    "type": "flatpak",
+    "app": "com.chatterino.chatterino",
+    "args": []
+   },
+   "requires": [
+    "flathub"
+   ],
+   "compat": {
+    "min_ram_gb": 2,
+    "gpu": "any"
+   },
+   "category": "gaming",
+   "description": "Client de chat Twitch léger."
+  },
+  {
+   "id": "jstest-gtk",
+   "name": "jstest-gtk",
+   "summary": "Testeur graphique de manettes : axes, gâchettes et boutons.",
+   "source": {
+    "type": "apt",
+    "packages": [
+     "jstest-gtk"
+    ]
+   },
+   "license": "Libre (Debian)",
+   "homepage": "https://packages.debian.org/trixie/jstest-gtk",
+   "size_mb": 1,
+   "launch": {
+    "type": "command",
+    "command": [
+     "jstest-gtk"
+    ]
+   },
+   "compat": {
+    "min_ram_gb": 1,
+    "gpu": "any"
+   },
+   "category": "gaming",
+   "description": "Testeur graphique de manettes : axes, gâchettes et boutons."
   }
  ]
 }

@@ -34,12 +34,21 @@ def test_corrupted_settings_fall_back(tmp_path):
 
 def test_shipped_catalog_is_valid():
     cat = Catalog(REPO / "store/catalog")
-    assert len(cat.apps) >= 40
-    assert set(cat.categories) == {"gaming", "emulators", "network", "administration", "utilities", "system", "personalization"}
+    assert len(cat.apps) >= 150
+    from nexora.store.catalog import CATEGORIES
+    assert list(cat.categories) == CATEGORIES                      # displayed in this order
+    assert len([a for a in cat.apps.values() if a.get("featured")]) >= 8
     assert cat.resolve("moonlight") == ["flathub", "moonlight"]
     assert cat.resolve("core-snes9x") == ["retroarch", "core-snes9x"]
     assert "core-mgba" in cat.dependents("retroarch")
     assert [a["id"] for a in cat.search("moon")] == ["moonlight"]
+    assert "supertuxkart" in [a["id"] for a in cat.search("KART")]
+    assert "duckstation" in [a["id"] for a in cat.search("emulateur playstation")]   # accents, several words
+    assert all(a.get("featured") for a in cat.search(featured=True))
+    # every Flathub app depends on the flathub remote and launches through its own allow-listed id
+    for a in cat.apps.values():
+        if a["source"]["type"] == "flatpak":
+            assert "flathub" in a.get("requires", []) and a["launch"]["app"] == a["source"]["ref"]
 
 
 @pytest.mark.parametrize("bad", [
