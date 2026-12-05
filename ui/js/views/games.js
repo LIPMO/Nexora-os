@@ -1,6 +1,6 @@
 import { api, fmtBytes, fmtDate, fmtDuration } from "../api.js";
 import { icon } from "../icons.js";
-import { btn, closeModal, confirmDialog, errorToast, h, openModal, tag, toast } from "../ui.js";
+import { btn, closeModal, confirmDialog, errorToast, h, keyboard, openModal, tag, toast } from "../ui.js";
 
 let cache = null;
 
@@ -42,6 +42,22 @@ export default async function games({ app, params }) {
   const lib = await library(!params.system);
   if (params.system) return systemView(app, lib, params.system);
   const stats = await api.get("/api/games/stats").catch(() => null);
+  const fold = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  async function search() {
+    const q = await keyboard("Rechercher un jeu", { maxLength: 40, hint: "Titre ou partie du titre, toutes consoles confondues" });
+    if (!q || !q.trim()) return;
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    const hits = lib.systems.flatMap(sys => sys.games.filter(g => words.every(w => fold(`${g.title} ${sys.short} ${sys.name}`).includes(w))).map(g => [sys, g]));
+    if (!hits.length) return toast("Aucun jeu trouvé", `« ${q} »`, "warning");
+    let entry;
+    entry = openModal([
+      h("h2", {}, `${hits.length} résultat${hits.length > 1 ? "s" : ""} pour « ${q} »`),
+      h("div", { class: "grid c3", style: { maxHeight: "60vh", overflow: "auto" } }, ...hits.slice(0, 60).map(([sys, g], i) =>
+        h("div", { class: "card", focus: true, "data-focus-default": i === 0, onclick: () => { closeModal(entry); gameDialog(app, sys, g); } },
+          h("div", { class: "title" }, g.title),
+          h("div", { class: "foot" }, tag(sys.short, sys.ready ? "ok" : "warn"), g.favorite ? tag("★ Favori") : null)))),
+    ]);
+  }
   const withGames = lib.systems.filter(s => s.count > 0);
   const others = lib.systems.filter(s => s.count === 0);
   const card = (s) => h("div", { class: "card sys-card", focus: true, onclick: () => app.go("games", { system: s.id }) },
@@ -56,12 +72,14 @@ export default async function games({ app, params }) {
     h("div", { class: "crumb" }, "Bibliothèque"),
     h("h1", {}, "Jeux"),
     h("p", { class: "muted" }, `${lib.total} jeux · ${fmtBytes(lib.usage.roms_bytes)} utilisés · ${fmtBytes(lib.usage.free_bytes)} libres`),
-    lib.total > 1 ? h("div", { class: "btn-row" }, btn("Jeu au hasard", () => {
-      const all = withGames.flatMap(sys => sys.ready ? sys.games.map(g => [sys, g]) : []);
-      if (!all.length) return toast("Aucun jeu prêt", "Installez l'émulateur d'un système depuis le Store.");
-      const [sys, g] = all[Math.floor(Math.random() * all.length)];
-      gameDialog(app, sys, g);
-    }, { ico: "play" })) : null,
+    lib.total ? h("div", { class: "btn-row" },
+      btn("Rechercher un jeu", search, { ico: "search" }),
+      lib.total > 1 ? btn("Jeu au hasard", () => {
+        const all = withGames.flatMap(sys => sys.ready ? sys.games.map(g => [sys, g]) : []);
+        if (!all.length) return toast("Aucun jeu prêt", "Installez l'émulateur d'un système depuis le Store.");
+        const [sys, g] = all[Math.floor(Math.random() * all.length)];
+        gameDialog(app, sys, g);
+      }, { ico: "play" }) : null) : null,
     playtimePanel(stats),
     withGames.length ? [h("h2", {}, "Mes systèmes"), h("div", { class: "grid c4" }, ...withGames.map(card))]
       : h("div", { class: "empty" }, h("div", { html: icon("games") }), h("h2", {}, "Votre bibliothèque est vide"), h("p", {}, "Ajoutez des jeux pour commencer.")),
@@ -69,7 +87,7 @@ export default async function games({ app, params }) {
     h("div", { class: "grid c4" }, ...others.map(card)),
     howToAdd(lib),
   );
-  return { el };
+  return { el, hints: lib.total ? [["X", "Rechercher"]] : [], onOptions: lib.total ? search : undefined };
 }
 
 function systemView(app, lib, systemId) {

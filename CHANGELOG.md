@@ -16,9 +16,26 @@ Format inspiré de *Keep a Changelog* ; versions selon *Semantic Versioning*.
 - **Appairage Bluetooth** dans *Paramètres → Bluetooth* : activation, recherche, appairage (agent sans PIN), connexion, oubli ; actions typées du helper root sur adresses MAC validées.
 - **Temps de jeu** : sessions mesurées par l'agent de session, totaux par jeu conservés sans limite, statistiques du jour, de la semaine et totales, « Continuer à jouer » sur l'accueil, « Jeu au hasard ».
 
+- **Recherche de jeux** toutes consoles confondues (bouton X dans *Jeux*), sans accents ni majuscules.
+- Test VM `live-uefi` : la clé USB elle-même démarrée par le firmware UEFI avec Secure Boot imposé.
+
 ### Modifié
+- **Sauvegarde très rapide** :
+  - les données atteignent la clé ou le disque en environ 3 s au lieu de 30 s ;
+  - RetroArch écrit la sauvegarde de jeu toutes les 10 s pendant la partie, et plus seulement en quittant ;
+  - écriture forcée dès qu'un jeu se ferme ; base de données en `synchronous=FULL`.
+- **Sauvegardes automatiques** toutes les 3 h au lieu d'une fois par jour, ignorées quand rien n'a changé, avec une compression plus rapide. 8 sauvegardes automatiques conservées.
+- **Installation sur disque plus sûre** :
+  - place vérifiée avant tout effacement, avec un avertissement dès le choix du disque ;
+  - swap actif désactivé automatiquement ;
+  - attente des nouvelles partitions ;
+  - succès annoncé seulement si le disque peut démarrer ;
+  - anciennes entrées UEFI supprimées, zones matérielles eMMC masquées.
 - Le disk guard considère le disque de `/` comme disque système sur une installation.
 - Mises à jour et sauvegardes automatiques fonctionnent sans persistance USB sur un système installé.
+
+### Corrigé
+- Le nettoyage automatique pouvait supprimer des sauvegardes **manuelles** : seules les sauvegardes automatiques (et les sauvegardes de sécurité au-delà de 3) sont désormais supprimées.
 
 ## [0.1.0] — 2026-12-04 — première version de développement
 
